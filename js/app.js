@@ -1,9 +1,9 @@
 // FUSAIN — assemblage de l'interface
 import { VERSION, DATE_VERSION } from './version.js';
-import { h, s, vider, bouton, champTexte, champSelect, annoncer, message, modale, ouvrirModale, fermerModale, confirmer } from './dom.js';
+import { h, s, vider, bouton, champ, champTexte, champSelect, annoncer, message, modale, ouvrirModale, fermerModale, confirmer } from './dom.js';
 import { etat, abonner, charger, modifier, allerPage, annuler, retablir, peutAnnuler, peutRetablir, pageCourante, nouveauDocument, nouvellePage, idPage, marquerEnregistre } from './etat.js';
 import { FORMATS, MM_PAR_PX, dimensions } from './formats.js';
-import { typeDiagramme, TAILLE_MAX_CODE, TAILLE_MAX_CARTE } from './securite.js';
+import { typeDiagramme, nomEnregistrementSur, TAILLE_MAX_CODE, TAILLE_MAX_CARTE } from './securite.js';
 import { THEMES, rendreSchema, composerPage, decrireErreur, verifierPropositions } from './rendu.js';
 import { diagnostiquer } from './diagnostic.js';
 import { SYNTAXES, TYPES_AIDE } from './syntaxes.js';
@@ -59,7 +59,8 @@ function construireBarre() {
         groupe(
             bouton('Nouveau', { icone: 'file-add-line', onclick: nouveau }),
             bouton('Ouvrir', { icone: 'upload-line', titre: 'Ouvrir un fichier (Ctrl+O)', onclick: () => zones.fichier.click() }),
-            bouton('Enregistrer', { icone: 'save-line', titre: 'Enregistrer en JSON (Ctrl+S)', onclick: enregistrer }),
+            bouton('Enregistrer', { icone: 'save-line', titre: 'Enregistrer en JSON (Ctrl+S)', onclick: (e) => enregistrer({ choisirEmplacement: e.shiftKey }) }),
+            bouton('Enregistrer sous…', { icone: 'save-3-line', seulIcone: true, titre: 'Enregistrer sous… : choisir le nom du fichier (Ctrl+Maj+S)', onclick: () => enregistrer({ choisirEmplacement: true }) }),
             bouton('Exporter', { icone: 'download-line', variante: 'secondary', onclick: ouvrirExport }),
             bouton('Diaporama', { icone: 'external-link-line', variante: 'secondary', titre: 'Lancer le diaporama dans une nouvelle page web (F5)', onclick: lancerDiaporama })),
         groupe(boutons.annuler, boutons.retablir),
@@ -1384,30 +1385,71 @@ function ouvrirModeles(action) {
 
 // Poignée du fichier d'origine (File System Access API), lorsque le navigateur et le mode d'ouverture la fournissent
 let poigneeFichier = null;
+// Nom du fichier choisi (Enregistrer sous…) ou ouvert : repris par les enregistrements suivants
+let nomEnregistrement = null;
 
 async function nouveau() {
     if (etat.modifie && !await confirmer('Nouveau document', 'Les modifications non enregistrées dans un fichier seront perdues.', 'Créer un nouveau document')) return;
     poigneeFichier = null;
+    nomEnregistrement = null;
     ui.selection = null;
     derniersRendus.clear();
     charger(nouveauDocument(MODELE_INITIAL.code));
+}
+
+// Boîte « Enregistrer sous… » des navigateurs sans sélecteur de fichier (Firefox, Safari) : le nom seulement,
+// le dossier reste celui des téléchargements. Résout le nom nettoyé, ou null si l'utilisateur renonce.
+function demanderNomFichier(propose) {
+    return new Promise((resoudre) => {
+        let reponse = null;
+        const erreur = h('p', { class: 'fr-error-text', hidden: true, id: 'fusain-nom-fichier-erreur' }, 'Indiquez un nom de fichier.');
+        const champNom = h('input', { class: 'fr-input', type: 'text', value: propose, maxlength: 200, spellcheck: 'false', autocomplete: 'off', 'aria-describedby': 'fusain-nom-fichier-aide fusain-nom-fichier-erreur' });
+        const valider = () => {
+            const nom = nomEnregistrementSur(champNom.value);
+            if (!nom) { erreur.hidden = false; champNom.focus(); return; }
+            reponse = nom;
+            fermerModale(dialogue);
+        };
+        champNom.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); valider(); } });
+        champNom.addEventListener('input', () => { erreur.hidden = true; });
+        const dialogue = modale('fusain-modale-enregistrer-sous', 'Enregistrer sous…', h('div', {},
+            champ('Nom du fichier', champNom),
+            h('p', { class: 'fr-hint-text', id: 'fusain-nom-fichier-aide' }, 'L\'extension .fusain.json est ajoutée si besoin. Le fichier est remis à votre navigateur, qui le range dans son dossier de téléchargements.'),
+            erreur), [
+            bouton('Enregistrer', { variante: 'primary', taille: 'md', onclick: valider }),
+            bouton('Annuler', { variante: 'secondary', taille: 'md', onclick: () => fermerModale(dialogue) }),
+        ]);
+        dialogue.addEventListener('dsfr.conceal', () => resoudre(reponse), { once: true });
+        // Après la mise au point du DSFR (bouton Fermer) : le nom est sélectionné sans l'extension, prêt à être remplacé
+        dialogue.addEventListener('dsfr.disclose', () => setTimeout(() => {
+            champNom.focus();
+            champNom.setSelectionRange(0, champNom.value.replace(/(\.fusain)?\.json$/i, '').length);
+        }, 60), { once: true });
+        ouvrirModale(dialogue);
+    });
 }
 
 async function enregistrer(options = {}) {
     const choisirEmplacement = Boolean(options?.choisirEmplacement || options?.shiftKey);
     validerCodeEnAttente();
     const texte = serialiser(etat.doc);
-    const nomParDefaut = `${nomDocument(etat.doc)}.fusain.json`;
+    let nomParDefaut = nomEnregistrement || `${nomDocument(etat.doc)}.fusain.json`;
     if (choisirEmplacement && typeof window.showSaveFilePicker === 'function') {
         try {
             poigneeFichier = await window.showSaveFilePicker({
                 suggestedName: nomParDefaut,
                 types: [{ description: 'Document FUSAIN (.fusain.json)', accept: { 'application/json': ['.fusain.json', '.json'] } }],
             });
+            if (poigneeFichier?.name) nomEnregistrement = nomParDefaut = poigneeFichier.name;
         } catch (e) {
             if (e?.name === 'AbortError') return;
             poigneeFichier = null;
         }
+    } else if (choisirEmplacement) {
+        const nom = await demanderNomFichier(nomParDefaut);
+        if (!nom) return;
+        poigneeFichier = null;
+        nomEnregistrement = nomParDefaut = nom;
     }
     let ecritDansOrigine = false;
     if (poigneeFichier?.createWritable) {
@@ -1432,7 +1474,7 @@ async function enregistrer(options = {}) {
     }
     message('Document enregistré', ecritDansOrigine
         ? `Enregistré directement dans « ${poigneeFichier.name || nomParDefaut} ».`
-        : 'Le fichier JSON a été remis à votre navigateur.', 'success', 4000);
+        : `Le fichier « ${nomParDefaut} » a été remis à votre navigateur.`, 'success', 4000);
 }
 
 async function ouvrir(fichier, poignee = null) {
@@ -1451,6 +1493,7 @@ async function ouvrir(fichier, poignee = null) {
         const doc = lireJson(texte);
         if (etat.modifie && !await confirmer('Ouvrir un document', 'Les modifications non enregistrées dans un fichier seront perdues.', 'Ouvrir')) return;
         poigneeFichier = poignee;
+        nomEnregistrement = nomEnregistrementSur(fichier.name);
         ui.selection = null;
         derniersRendus.clear();
         charger(doc);

@@ -179,6 +179,20 @@ export function assainirSvg(chaineSvg) {
     return document.importNode(svg, true);
 }
 
+// Nom saisi par l'utilisateur pour « Enregistrer sous… » : accents et espaces gardés, chemins et caractères
+// refusés par les systèmes de fichiers retirés, extension .fusain.json ajoutée si le nom ne finit pas par .json
+export function nomEnregistrementSur(saisie) {
+    let nom = String(saisie ?? '').normalize('NFC')
+        .replace(/[\u0000-\u001f\u007f<>:"/\\|?*]+/g, '-')
+        .replace(/\s+/g, ' ').trim()
+        .replace(/^[.\s-]+/, '').replace(/[.\s]+$/, '');
+    if (!nom) return null;
+    if (!/\.json$/i.test(nom)) nom = `${nom.replace(/\.fusain$/i, '')}.fusain.json`;
+    const extension = /\.fusain\.json$/i.test(nom) ? nom.slice(-12) : nom.slice(-5);
+    if (nom.length > 120) nom = nom.slice(0, 120 - extension.length).replace(/[.\s-]+$/, '') + extension;
+    return nom.slice(0, -extension.length).replace(/[.\s-]+$/, '') ? nom : null;
+}
+
 export function nomFichierSur(nom, repli = 'document') {
     const propre = String(nom || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
         .replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);

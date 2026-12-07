@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODELES } from '../js/modeles.js';
 import { editeurPour } from '../js/diagrammes/index.js';
-import { typeDiagramme, nettoyerCode, nomFichierSur, decoderCss, cssExterieur } from '../js/securite.js';
+import { typeDiagramme, nettoyerCode, nomFichierSur, nomEnregistrementSur, decoderCss, cssExterieur } from '../js/securite.js';
 import { lireJson, serialiser } from '../js/fichier.js';
 import { nouveauDocument } from '../js/etat.js';
 import logigramme from '../js/diagrammes/logigramme.js';
@@ -1801,4 +1801,19 @@ test('texte riche : couleurs reconnues, refus de tout ce qui n\'est pas une coul
     const editeur = editeurPour('diapo');
     const code = 'diapo libre\n# Titre *en italique*\nUn [paragraphe]{rouge} avec ==stabilo== et ~~barré~~\n- [puce]{stabilo-bleu}\n';
     assert.equal(editeur.ecrire(editeur.analyser(code)), code);
+});
+
+test('Enregistrer sous : nom de fichier saisi', () => {
+    assert.equal(nomEnregistrementSur('Schéma réseau été 2026'), 'Schéma réseau été 2026.fusain.json');
+    assert.equal(nomEnregistrementSur('  plan.fusain.json '), 'plan.fusain.json');
+    assert.equal(nomEnregistrementSur('plan.fusain'), 'plan.fusain.json');
+    assert.equal(nomEnregistrementSur('sauvegarde.JSON'), 'sauvegarde.JSON');
+    assert.equal(nomEnregistrementSur('../../etc/passwd'), 'etc-passwd.fusain.json');
+    assert.equal(nomEnregistrementSur('a:b*c?"d"<e>|f\\g'), 'a-b-c-d-e-f-g.fusain.json');
+    assert.equal(nomEnregistrementSur('ligne\nsuivante'), 'ligne-suivante.fusain.json');
+    assert.equal(nomEnregistrementSur('plan.'), 'plan.fusain.json');
+    for (const vide of ['', '   ', '...', '///', ' - ', null]) assert.equal(nomEnregistrementSur(vide), null, String(vide));
+    assert.equal(nomEnregistrementSur('.cache'), 'cache.fusain.json');
+    const long = nomEnregistrementSur('x'.repeat(300));
+    assert.ok(long.length <= 120 && long.endsWith('.fusain.json'));
 });

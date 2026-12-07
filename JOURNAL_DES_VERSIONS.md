@@ -2,6 +2,15 @@
 
 Chaque version suit le même cycle : mesure ou essai → correction → recette (logique, Chrome, Firefox) → publication.
 
+## 0.36.0 — 7 décembre 2026 — choisir le nom du fichier à l'enregistrement
+
+- **Demande** : pouvoir changer le nom du fichier lors d'une sauvegarde.
+- **Constat** : « Enregistrer » nommait toujours le fichier d'après le titre du document. « Enregistrer sous… » n'existait que par `Ctrl+Maj+S`, sans bouton, et seulement sur les navigateurs dotés du sélecteur de fichier (Chrome, Edge) : sous Firefox et Safari, le nom ne pouvait pas être changé.
+- **Correction** : bouton « Enregistrer sous… » (icône disquette, à droite d'« Enregistrer »). Avec le sélecteur du système, le nom choisi y est proposé et retenu ; sans lui, une boîte « Enregistrer sous… » demande le nom (prérempli, sélectionné sans l'extension, Entrée pour valider, nom vide refusé). Le nom retenu, ou celui du fichier ouvert, est repris par les « Enregistrer » suivants ; « Nouveau » revient au nom tiré du titre. Le message de fin cite le nom du fichier.
+- **Nom saisi** (`nomEnregistrementSur`, `js/securite.js`, logique pure) : accents et espaces gardés ; séparateurs de chemin, caractères refusés par Windows (`< > : " / \ | ? *`) et caractères de contrôle remplacés par un tiret ; points et tirets de tête retirés ; `.fusain.json` ajouté si le nom ne finit pas par `.json` ; 120 caractères au plus, extension comprise.
+- **Icône** `save-3-line` du DSFR ajoutée aux icônes embarquées (le test « chaque icône utilisée par un bouton est embarquée » l'a exigé).
+- **Recette** : test de logique du nom saisi ; sélecteur de la recette Chrome rendu exact (« Enregistrer » ne doit plus désigner aussi « Enregistrer sous… ») ; essai Playwright dans Chrome privé du sélecteur de fichier : boîte, nom vide refusé, « Mon schéma / réseau » → `Mon schéma - réseau.fusain.json`, nom repris par « Enregistrer », Annuler sans téléchargement.
+
 ## 0.35.0 — 28 novembre 2026 — mise en forme du texte des diapositives
 
 - **Demande** : dans les diapositives, mettre du texte en gras, en italique, le barrer, changer la couleur d'un mot, d'une ligne ou d'un paragraphe, et surligner avec un effet stabilo.

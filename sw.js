@@ -3,12 +3,12 @@
 // et rien n'y entre sans que son empreinte ait été vérifiée (cahier des charges §7.6).
 
 /* DEBUT-GENERE */
-const VERSION_CACHE = 'fusain-0.35.0-31f72fe45a';
+const VERSION_CACHE = 'fusain-0.36.0-471b016295';
 // [chemin, empreinte SHA-256] de chaque fichier de la version
 const FICHIERS = [
     ['./AUDIT_SECURITE_FUSAIN.md', 'a142e5a9bef5b5a9cb48d59fd3780a6dcb497877ebee60103b946d3f3131567f'],
     ['./Documentation/GUIDE_IMC.md', '52cd0471e212a8a9616bb71a71c03c4323b10f2f36672116d88a21dcc58f4148'],
-    ['./Documentation/GUIDE_UTILISATEUR.md', '50b1b41066f75dc9ecfc8b40a987fa2c5933cf5602627ad2a4e18e6c2474f167'],
+    ['./Documentation/GUIDE_UTILISATEUR.md', '632a6e8387fcc7c8e437167e37c768fded6c4ef80c5c93e4ffd98bc12f33373a'],
     ['./Documentation/exemples-reseau/LISEZ-MOI.md', '8606b91eef3a4d83f8bd5c10fd86bb781103884c08476e5556b0895c42374137'],
     ['./Documentation/exemples-reseau/commutateur-48-serveurs.csv', '5ca16bfb278a70842b6e09ff11fb266c7ab8913051fd820767f01bd2b437b176'],
     ['./Documentation/exemples-reseau/commutateur-serveurs.csv', '94b56d185fb5d24578aa9aaa3fb089098360b18c15706bfce88dcd6692162a26'],
@@ -26,8 +26,8 @@ const FICHIERS = [
     ['./Documentation/exemples-reseau/lldp-voisins.csv', 'e268acb050dce66e0c719edf058d580174a8cf5a7e3ffb753394b0033029ac3c'],
     ['./Documentation/exemples-reseau/plusieurs-commutateurs.csv', 'f63e4fb9078da0b31f7dc8e4697afb0aa86af1f7a69e5eb0d230f702f43a3cde'],
     ['./Documentation/outils/Exporter-ReseauIMC.ps1', '713c7428241de802477a0c2a86c0d03a88dbc7f6def715d10d781c1ad9e5c7ae'],
-    ['./FUSAIN_cahier_des_charges.md', '43736e0c8386d2972d65aba09a20ad3fe1e44eff77413a0cff4cac4fd6e99761'],
-    ['./JOURNAL_DES_VERSIONS.md', '0d858119aebc4608eb6ec972c3ed848332c5e202a9beda6b3c4f8789f5bc246b'],
+    ['./FUSAIN_cahier_des_charges.md', '3d6d2e5aa185ade2d008309172847036e3ab176e811dc457755bc172d7db1fa4'],
+    ['./JOURNAL_DES_VERSIONS.md', '4c9d8926cfeea531157e21dfc396bab753376b81b267800d2a9d4cebcfcc2a3d'],
     ['./NOMENCLATURE_LOGICIELLE_FUSAIN.md', '0a785f200f1128af45f64c705d1c9839ab575caf7645283f1fd3f457935d00d9'],
     ['./cartes/LICENCE.txt', 'ffc9ae78a83508f23d6aa7fa76e688ceb53c1c17c5b4930c96b26b697ac766e9'],
     ['./cartes/departements.json', '571bd5e0d68df17c854ef892a6e6ecbb90d05837762c7b94329bcbaa8f49a9e6'],
@@ -60,10 +60,10 @@ const FICHIERS = [
     ['./icones/illustrees/services-publics.json', 'a1643220153b4568a7105780a6db2d2281e1d8ae4b20b016614b752cc9de1d50'],
     ['./icones/illustrees/transports.json', '62cae57e6ce639d0107f47ef119087075ceab8816252cf6ec27309cbc4ea30d6'],
     ['./icones/pictogrammes.json', 'c1824ee1fc5eb7beb43ff1eff9405b5e262118fea17b57e2fc59df9960c2f121'],
-    ['./', 'abd80d5a5a61628c72169e9afe1a2f9de737a516529f158248536266727c82e8'],
-    ['./index.html', 'abd80d5a5a61628c72169e9afe1a2f9de737a516529f158248536266727c82e8'],
+    ['./', '53b991786daac2907d2cb5014f0953a35819ad3a8d35edd6cc53d9407a864d14'],
+    ['./index.html', '53b991786daac2907d2cb5014f0953a35819ad3a8d35edd6cc53d9407a864d14'],
     ['./js/adresses.js', 'acbb9a4a589c0fa81bd0b4ab2b9bab69c5a88a322ddd3c9b5a165ba90890c71c'],
-    ['./js/app.js', '57636fbf548514260f423c8953fde8c6d9cb56106faff11eb8a25077e77262d5'],
+    ['./js/app.js', 'deb7c079fc0695eef45e84540df1059130b0ebc936df0148addd3c7f8af867bd'],
     ['./js/bout-en-bout.js', '0901c447fabac022b195050f2044b54a5bcf1515745bc32b8a796d283bba2dfb'],
     ['./js/brouillon.js', '8eaefb98fc4dda95f498e795466c2058c89544b2eb6fc86602388185efb6c95e'],
     ['./js/carte.js', '80a7f9b134e40a5ffb09e8aecb64b4fd8a55b302d571165a8fe49004ab95e626'],
@@ -124,10 +124,10 @@ const FICHIERS = [
     ['./js/rendu.js', '30ccc208f9c3a739d74ec6dfa903553c79a06d665ee7b3e8b5fb1b52419d5f6c'],
     ['./js/reseau.js', '27c92bc929c48551028b894a5921bd45bb0247ac2ee88b10cf708244989937f6'],
     ['./js/routage.js', '43d82d40e5e211c9aeaa9fc66eba08a346d198228aae4d4f59585d609c240bed'],
-    ['./js/securite.js', '24d12921f9eb87f22ea86852136e691b0a78be158f3182253ac2fea72b5bb6de'],
+    ['./js/securite.js', 'a1054216feb79e784f415771be509358f02c30f04b3607c884e4fa8ff58c6183'],
     ['./js/syntaxes.js', 'ee591f692cb94b728cae886cd639d45546420577c84a18a1ea3193e5bf3ac211'],
     ['./js/texte-riche.js', 'ea7c0b5ec305bebb63cc1abd547d02bc623267d4d3cf4abe48e681baa25cdf34'],
-    ['./js/version.js', '3610fb508a81c52883353f51b1fea4d287554d97e741f6bcd758e1eec8bea8d0'],
+    ['./js/version.js', 'c0958b9702940ba53a8b95e82b39b474f701af631cc0fb408ba13f78ef88736f'],
     ['./js/visio-format.js', 'f9f176b214a19dcf4969626d00d99b03938dd9524ff25e1cfab9d37c239f3474'],
     ['./js/visio.js', 'e5fed842ba2aade4f0197d7f191e4fe583a3d1e2d6a4894756fca620f331b56b'],
     ['./js/zip.js', 'e0603f036ac1851bc817842ef083091fb31ea5f9182904044846e828be9c3796'],
@@ -179,6 +179,7 @@ const FICHIERS = [
     ['./libs/dsfr-v1.15.4/icons/design/drag-move-2-line.svg', '12d9adb8cf3b31185cfd3e6fe8df25e02c186e9aaf42db58ea77f8cc0b3b0a90'],
     ['./libs/dsfr-v1.15.4/icons/design/layout-grid-line.svg', '00e3a66670b7c2bc780ab225e18de7a3f7034a41ecdd5adfa49ceb40ff2e8a66'],
     ['./libs/dsfr-v1.15.4/icons/development/code-s-slash-line.svg', '24d0114025006f9a6dea23efca7a5f26a8b4dab7bec99590a83523a0a7844acc'],
+    ['./libs/dsfr-v1.15.4/icons/device/save-3-line.svg', '6324ac5b696e04caa7d121be68bf708362bf1b58eccb2c63e0d64bd535c91f76'],
     ['./libs/dsfr-v1.15.4/icons/device/save-line.svg', '8060b2784c702754018950c221907e9e595547ea276f32b695d7df93aeb55a3e'],
     ['./libs/dsfr-v1.15.4/icons/document/file-add-line.svg', '46f6c0fd042d7fbb551ba7dc7884d820682220caa6009be80b20697629815fd4'],
     ['./libs/dsfr-v1.15.4/icons/editor/align-left.svg', '932f93531a97ef89086ee12de4e15eb13232019f18106053795fea283e0714bc'],
@@ -252,7 +253,7 @@ const FICHIERS = [
     ['./libs/topojson-client-v3.1.0/topojson-client.min.js', '25cd02ae486cc5063e0215a4e4cfb15de83700c87ac48bac4d57dc6aaf3ebb89'],
     ['./manifest.webmanifest', 'db470640d46619c11c0e76cadd1b55f404bb2b1d11dba166d1079b51df7343c1'],
     ['./presentation-fusain.fusain.json', '32923c3514c6779e800cc137116fcd93c1776e52f2c8d87024101dc34920e211'],
-    ['./sbom/fusain-sbom-cyclonedx.json', 'e2c72385c03630b89ac4d5d951105abc086bb26cb700cea4a3e8c9cee43e3733'],
+    ['./sbom/fusain-sbom-cyclonedx.json', 'e1c46020d13bbe252f5b36b7a0c9d047198f32388b3d6a2c9fd27544d619a474'],
     ['./schema/fusain.schema.json', '740351c18135bd2181649682bcd89e9029268a28420fb49f520671701fe606cb'],
 ];
 // Fichiers lus seulement quand une page en a besoin : même contrôle, à leur premier téléchargement

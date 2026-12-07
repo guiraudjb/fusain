@@ -221,7 +221,8 @@ Pour quitter la zone de code au clavier : Échap, puis Tab.
 
 ## 7. Enregistrer, présenter et exporter
 
-- **Enregistrer** (`Ctrl+S`) produit un fichier `.fusain.json` contenant tout le document. Sur les navigateurs qui le prennent en charge, `Ctrl+Maj+S` (ou `Maj+Clic` sur « Enregistrer », ou le dépôt d'un fichier `.fusain.json` sur la fenêtre) lie le document à ce fichier : les `Ctrl+S` suivants enregistrent alors directement dans le fichier d'origine.
+- **Enregistrer** (`Ctrl+S`) produit un fichier `.fusain.json` contenant tout le document. Son nom est tiré du titre du document, ou reprend celui du fichier ouvert ou choisi en dernier.
+- **Enregistrer sous…** (bouton à disquette à côté d'« Enregistrer », `Ctrl+Maj+S`) permet de choisir le nom du fichier. Sur les navigateurs qui le prennent en charge (Chrome, Edge), le sélecteur du système permet aussi de choisir le dossier et lie le document à ce fichier : les `Ctrl+S` suivants enregistrent alors directement dans le fichier d'origine (le dépôt d'un fichier `.fusain.json` sur la fenêtre fait de même). Ailleurs (Firefox, Safari), une boîte demande le nom ; l'extension `.fusain.json` est ajoutée si besoin et le fichier est remis au navigateur, qui le range dans son dossier de téléchargements.
 - **Ouvrir** recharge un tel fichier (ou glissez-le sur la fenêtre). Un fichier `.mmd`, `.txt`, `.puml`, `.plantuml` ou `.iuml` contenant du code Mermaid ou PlantUML est ajouté comme nouvelle page.
 - **Diaporama** (`F5` ou bouton « Diaporama ») ouvre le document dans un onglet plein écran : navigation au clavier (flèches, Espace, Début / Fin), lecture automatique réglable, sélection d'une zone à la souris pour zoomer dessus, zoom au double-clic ou à la molette, et retour à la taille initiale (`Échap`, `0`, `1`).
 - **Exporter** : PDF (vectoriel, une page par page du document), PNG (150, 300 ou 600 ppp, fond transparent possible, schéma seul possible), SVG ou Visio.

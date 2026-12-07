@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
-  "serialNumber": "urn:uuid:126d5395-a11e-59e3-969c-2b0f6972052b",
+  "serialNumber": "urn:uuid:52cb671a-6b79-5db0-b639-c30892b0ea20",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-28T00:00:00Z",
+    "timestamp": "2026-12-07T00:00:00Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -16,13 +16,13 @@
         {
           "type": "application",
           "name": "outils/generer.py",
-          "version": "0.35.0"
+          "version": "0.36.0"
         }
       ]
     },
     "component": {
       "type": "application",
-      "bom-ref": "pkg:github/guiraudjb/fusain@0.35.0",
+      "bom-ref": "pkg:github/guiraudjb/fusain@0.36.0",
       "supplier": {
         "name": "guiraudjb",
         "url": [
@@ -30,9 +30,9 @@
         ]
       },
       "name": "FUSAIN",
-      "version": "0.35.0",
+      "version": "0.36.0",
       "description": "Éditeur visuel de diagrammes Mermaid, exécuté entièrement dans le navigateur",
-      "purl": "pkg:github/guiraudjb/fusain@0.35.0",
+      "purl": "pkg:github/guiraudjb/fusain@0.36.0",
       "externalReferences": [
         {
           "type": "vcs",
@@ -592,6 +592,17 @@
             {
               "alg": "SHA-256",
               "content": "24d0114025006f9a6dea23efca7a5f26a8b4dab7bec99590a83523a0a7844acc"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "bom-ref": "pkg:npm/%40gouvfr/dsfr@1.15.4#libs/dsfr-v1.15.4/icons/device/save-3-line.svg",
+          "name": "libs/dsfr-v1.15.4/icons/device/save-3-line.svg",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6324ac5b696e04caa7d121be68bf708362bf1b58eccb2c63e0d64bd535c91f76"
             }
           ]
         },
@@ -1933,7 +1944,7 @@
     },
     {
       "type": "data",
-      "bom-ref": "pkg:github/guiraudjb/fusain@0.35.0#donnees/fonds-de-carte",
+      "bom-ref": "pkg:github/guiraudjb/fusain@0.36.0#donnees/fonds-de-carte",
       "supplier": {
         "name": "IGN, INSEE, Natural Earth, Base Adresse Nationale (via SimpleCarto)"
       },
@@ -1976,7 +1987,7 @@
     },
     {
       "type": "data",
-      "bom-ref": "pkg:github/guiraudjb/fusain@0.35.0#donnees/icones-illustrees",
+      "bom-ref": "pkg:github/guiraudjb/fusain@0.36.0#donnees/icones-illustrees",
       "supplier": {
         "name": "FUSAIN"
       },
@@ -2011,7 +2022,7 @@
     },
     {
       "type": "data",
-      "bom-ref": "pkg:github/guiraudjb/fusain@0.35.0#donnees/pictogrammes",
+      "bom-ref": "pkg:github/guiraudjb/fusain@0.36.0#donnees/pictogrammes",
       "supplier": {
         "name": "FUSAIN"
       },
@@ -2047,7 +2058,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:github/guiraudjb/fusain@0.35.0",
+      "ref": "pkg:github/guiraudjb/fusain@0.36.0",
       "dependsOn": [
         "pkg:npm/%40gouvfr/dsfr@1.15.4",
         "pkg:npm/mermaid@12.3.0",

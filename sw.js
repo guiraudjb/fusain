@@ -3,12 +3,12 @@
 // et rien n'y entre sans que son empreinte ait été vérifiée (cahier des charges §7.6).
 
 /* DEBUT-GENERE */
-const VERSION_CACHE = 'fusain-0.37.0-87db6feb93';
+const VERSION_CACHE = 'fusain-0.37.1-5fdc64ec4c';
 // [chemin, empreinte SHA-256] de chaque fichier de la version
 const FICHIERS = [
     ['./AUDIT_SECURITE_FUSAIN.md', 'a142e5a9bef5b5a9cb48d59fd3780a6dcb497877ebee60103b946d3f3131567f'],
     ['./Documentation/GUIDE_IMC.md', '52cd0471e212a8a9616bb71a71c03c4323b10f2f36672116d88a21dcc58f4148'],
-    ['./Documentation/GUIDE_UTILISATEUR.md', 'f7a8629dc4f164896716a38e13f1a39b93f87518e9c90928f092eb7c9da08ff8'],
+    ['./Documentation/GUIDE_UTILISATEUR.md', 'db55669b5e86a1e4ec487bce4e3379734e46ba17b2d671714deddd1fb954a71e'],
     ['./Documentation/exemples-reseau/LISEZ-MOI.md', '8606b91eef3a4d83f8bd5c10fd86bb781103884c08476e5556b0895c42374137'],
     ['./Documentation/exemples-reseau/commutateur-48-serveurs.csv', '5ca16bfb278a70842b6e09ff11fb266c7ab8913051fd820767f01bd2b437b176'],
     ['./Documentation/exemples-reseau/commutateur-serveurs.csv', '94b56d185fb5d24578aa9aaa3fb089098360b18c15706bfce88dcd6692162a26'],
@@ -27,7 +27,7 @@ const FICHIERS = [
     ['./Documentation/exemples-reseau/plusieurs-commutateurs.csv', 'f63e4fb9078da0b31f7dc8e4697afb0aa86af1f7a69e5eb0d230f702f43a3cde'],
     ['./Documentation/outils/Exporter-ReseauIMC.ps1', '713c7428241de802477a0c2a86c0d03a88dbc7f6def715d10d781c1ad9e5c7ae'],
     ['./FUSAIN_cahier_des_charges.md', '3d6d2e5aa185ade2d008309172847036e3ab176e811dc457755bc172d7db1fa4'],
-    ['./JOURNAL_DES_VERSIONS.md', '272f003735f8446c80c7c4b73cc170b9e1d38015e81a0c8debe94312f11d086d'],
+    ['./JOURNAL_DES_VERSIONS.md', '486d6a7530a499a0707c7f3da72fde83da405d14a7940cbd8aed07d6fb497406'],
     ['./NOMENCLATURE_LOGICIELLE_FUSAIN.md', '0a785f200f1128af45f64c705d1c9839ab575caf7645283f1fd3f457935d00d9'],
     ['./cartes/LICENCE.txt', 'ffc9ae78a83508f23d6aa7fa76e688ceb53c1c17c5b4930c96b26b697ac766e9'],
     ['./cartes/departements.json', '571bd5e0d68df17c854ef892a6e6ecbb90d05837762c7b94329bcbaa8f49a9e6'],
@@ -60,8 +60,8 @@ const FICHIERS = [
     ['./icones/illustrees/services-publics.json', 'a1643220153b4568a7105780a6db2d2281e1d8ae4b20b016614b752cc9de1d50'],
     ['./icones/illustrees/transports.json', '62cae57e6ce639d0107f47ef119087075ceab8816252cf6ec27309cbc4ea30d6'],
     ['./icones/pictogrammes.json', 'c1824ee1fc5eb7beb43ff1eff9405b5e262118fea17b57e2fc59df9960c2f121'],
-    ['./', '0a37dd132cdbfa28b94dd4a570936d3c80708663d133c0eb42baf02e12def22a'],
-    ['./index.html', '0a37dd132cdbfa28b94dd4a570936d3c80708663d133c0eb42baf02e12def22a'],
+    ['./', 'a17b2e6eaf10f95a90378368c59df1a8d9c417254a0c3953fd40fe9d8311df75'],
+    ['./index.html', 'a17b2e6eaf10f95a90378368c59df1a8d9c417254a0c3953fd40fe9d8311df75'],
     ['./js/adresses.js', 'acbb9a4a589c0fa81bd0b4ab2b9bab69c5a88a322ddd3c9b5a165ba90890c71c'],
     ['./js/app.js', '27e74c37eea3c258f41caeac93eec27621b2be1f71ce289761a4e7c0e84255c6'],
     ['./js/bout-en-bout.js', '2b347dba5c072ec49617f0a5c7ea73d465b46faed626693e4c0e21f728dbaf7d'],
@@ -90,7 +90,7 @@ const FICHIERS = [
     ['./js/diagrammes/graphique.js', 'a3578a4bea1d4963882ed23c4e778bae08c0edd782509549e05b067829660f97'],
     ['./js/diagrammes/index.js', '070151f80b17815137643d933cfebcd2f3f41326650d7be7dfb10de29284a010'],
     ['./js/diagrammes/kanban.js', 'c1f4995552f040f945d4cf45d3458b8299382ecb5c4bbd88e7aa16809a5b6fda'],
-    ['./js/diagrammes/logigramme.js', 'c584733432c558a0719536087d4582a7328966b22ca63f9207c8272cfad05962'],
+    ['./js/diagrammes/logigramme.js', 'f290a64eb5eaaea1ff6d7e8f0ffdda4c993d05382341e7fabd750cee9e2e3b84'],
     ['./js/diagrammes/mentale.js', '22303b9da803bb5d86bb0ce7cde3862783e1c301285a84473d276e4eba39d94a'],
     ['./js/diagrammes/paquet.js', '31432b507ad4b22170a58f7c37f94f9b20ccbc93f499e669130f860da6703602'],
     ['./js/diagrammes/parcours.js', '2bc2044fc73fe81671ab957ec19780a8b1546295f01b6af6f4060c6935eb34ba'],
@@ -108,7 +108,7 @@ const FICHIERS = [
     ['./js/diapo.js', 'f2f11c2dc9674c627913954ba8faf6d0d4bb26e5f0d152c61f51a5cd7bd683e8'],
     ['./js/diaporama.js', '319a73158dad85457d98cbb4b671ad57cb6c872c90a10b3842e7c8363535f5b4'],
     ['./js/dom.js', 'ba9f245ffadc180897ee0226fbb42b0fe22441da000cf1727d28f703ca7f028d'],
-    ['./js/etape-liee.js', 'fd0cbe9c6a95545bdfec7c230a610b0cdee5568f8af617deba8492873143bbbb'],
+    ['./js/etape-liee.js', 'c9379931e2eba7597cd6b57252442a29e0c0ae02f3cee687cb6f314fac63a7ac'],
     ['./js/etat.js', '76f6d4ff0f6299c2e6d64221e0a287dd4ab5bea73612031c3cdfe9e1770d0082'],
     ['./js/export.js', '5cee2e6944c30aaeaba77642d6e0d576d394f646153c25607836dc704c509399'],
     ['./js/fichier.js', 'aaf109d66423de10af0ec7c9c292add9648087da628ea7750253f7e16b69292e'],
@@ -123,12 +123,12 @@ const FICHIERS = [
     ['./js/pictogrammes.js', '731dda68be9f6259cfb0ae23b65eb63019fd67b018030ddb431457bc11625414'],
     ['./js/plantuml.js', '690749085f196522afe49f2018a4f22e160bcd52224fb38be9faa0088c40f203'],
     ['./js/rendu.js', '30ccc208f9c3a739d74ec6dfa903553c79a06d665ee7b3e8b5fb1b52419d5f6c'],
-    ['./js/reseau.js', '4068de11410d9d9f3af8110ee4a13074ecdb53c8469d38d2580e10ffc5bf5622'],
+    ['./js/reseau.js', '6f3a01f16421558f2c1af1613524044ca9b5bde3f8761e8beb2e0a2e3a6cf8b4'],
     ['./js/routage.js', '43d82d40e5e211c9aeaa9fc66eba08a346d198228aae4d4f59585d609c240bed'],
     ['./js/securite.js', 'a1054216feb79e784f415771be509358f02c30f04b3607c884e4fa8ff58c6183'],
     ['./js/syntaxes.js', 'ee591f692cb94b728cae886cd639d45546420577c84a18a1ea3193e5bf3ac211'],
     ['./js/texte-riche.js', 'ea7c0b5ec305bebb63cc1abd547d02bc623267d4d3cf4abe48e681baa25cdf34'],
-    ['./js/version.js', 'f66e70f0aaebe6a844dbd0df19c039f1c6bdab35bddddd0c021f0f11c8bbfba2'],
+    ['./js/version.js', '87a8cff3c907e7a0b7d8d19e2ce09df796704f7252010668bae4db0315defdca'],
     ['./js/visio-format.js', 'f9f176b214a19dcf4969626d00d99b03938dd9524ff25e1cfab9d37c239f3474'],
     ['./js/visio.js', 'e5fed842ba2aade4f0197d7f191e4fe583a3d1e2d6a4894756fca620f331b56b'],
     ['./js/zip.js', 'e0603f036ac1851bc817842ef083091fb31ea5f9182904044846e828be9c3796'],
@@ -254,7 +254,7 @@ const FICHIERS = [
     ['./libs/topojson-client-v3.1.0/topojson-client.min.js', '25cd02ae486cc5063e0215a4e4cfb15de83700c87ac48bac4d57dc6aaf3ebb89'],
     ['./manifest.webmanifest', 'db470640d46619c11c0e76cadd1b55f404bb2b1d11dba166d1079b51df7343c1'],
     ['./presentation-fusain.fusain.json', '32923c3514c6779e800cc137116fcd93c1776e52f2c8d87024101dc34920e211'],
-    ['./sbom/fusain-sbom-cyclonedx.json', '0c2e3de62900ee8c6cff6a1410449d6dce907bd79768293a87bfaa80cd77af6b'],
+    ['./sbom/fusain-sbom-cyclonedx.json', '9fc38112cd35b9ed4c067249f8bfa4abc393c03fd222f8787eac3bb4bdcefdaa'],
     ['./schema/fusain.schema.json', '740351c18135bd2181649682bcd89e9029268a28420fb49f520671701fe606cb'],
 ];
 // Fichiers lus seulement quand une page en a besoin : même contrôle, à leur premier téléchargement

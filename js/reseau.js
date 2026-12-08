@@ -1261,16 +1261,39 @@ function nomEtape(modele, n) {
     return decoderTexte(n.texte ?? n.id).split('\n')[0].trim();
 }
 
+// Ports d'une liaison connue entre deux équipements (clés), écrits dans le sens a → b
+function portsEntre(graphe, ca, cb) {
+    const arete = graphe.aretes.get([ca, cb].sort().join('|'));
+    if (!arete?.ports) return '';
+    return arete.de === ca ? arete.ports : arete.ports.split(' – ').reverse().join(' – ');
+}
+
 // → { nom, texte, icone, lien, existant } : texte et lien écrits pour Mermaid ; lien = ports de la liaison connue entre
 // l'étape de départ et l'équipement ; existant = id de l'étape de la page qui porte déjà ce nom (reliée, pas recréée)
 export function etapeEquipement(graphe, modele, idSource, nom) {
-    const e = graphe.equipements.get(cleNom(nom));
-    if (!e) return null;
+    return etapesVersEquipement(graphe, modele, idSource, nom, { intermediaires: false })?.etapes[0] || null;
+}
+
+// Étapes à ajouter depuis l'étape « idSource » jusqu'à l'équipement « nom » : avec intermediaires, les équipements
+// traversés par le chemin du réseau (comme « Bout en bout »), chaque lien portant les ports dans le sens du chemin.
+// → { etapes: [{ nom, texte, icone, lien, existant }], chemin: [noms, départ compris] | null } ou null (inconnu)
+export function etapesVersEquipement(graphe, modele, idSource, nom, { intermediaires = true } = {}) {
+    const cible = cleNom(nom);
+    if (!graphe.equipements.has(cible)) return null;
     const source = modele.noeuds.find((n) => n.id === idSource);
     const nomSource = source ? nomEtape(modele, source) : '';
-    const arete = nomSource ? graphe.aretes.get([cleNom(nomSource), cleNom(e.nom)].sort().join('|')) : null;
-    const existant = modele.noeuds.find((n) => n.id !== idSource && cleNom(nomEtape(modele, n)) === cleNom(e.nom));
-    return { nom: e.nom, texte: protegerTexte(e.nom), icone: e.icone || null, lien: arete?.ports ? protegerTexte(arete.ports) : '', existant: existant?.id || null };
+    const depart = graphe.equipements.has(cleNom(nomSource)) ? cleNom(nomSource) : null;
+    if (depart === cible) return { etapes: [], chemin: null };
+    const chemin = depart ? cheminReseau(graphe, nomSource, graphe.equipements.get(cible).nom) : null;
+    const cles = intermediaires && chemin ? chemin : [depart, cible];
+    const etapes = [];
+    for (let i = 1; i < cles.length; i += 1) {
+        const e = graphe.equipements.get(cles[i]);
+        const existant = modele.noeuds.find((n) => n.id !== idSource && cleNom(nomEtape(modele, n)) === cles[i]);
+        const ports = cles[i - 1] ? portsEntre(graphe, cles[i - 1], cles[i]) : '';
+        etapes.push({ nom: e.nom, texte: protegerTexte(e.nom), icone: e.icone || null, lien: ports ? protegerTexte(ports) : '', existant: existant?.id || null });
+    }
+    return { etapes, chemin: chemin ? chemin.map((k) => graphe.equipements.get(k).nom) : null };
 }
 
 export function raisonSansChemin(graphe, a, b) {

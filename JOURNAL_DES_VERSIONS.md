@@ -2,6 +2,12 @@
 
 Chaque version suit le même cycle : mesure ou essai → correction → recette (logique, Chrome, Firefox) → publication.
 
+## 0.37.1 — 8 décembre 2026 — étape liée : équipements intermédiaires et nom des liens
+
+- **Demande** : à l'ajout d'une étape liée choisie dans le réseau, les équipements intermédiaires et le nom des liens manquaient ; une case cochée par défaut doit les ajouter.
+- **Correction** : case « Ajouter les équipements intermédiaires et le nom des liens » (cochée par défaut). Le chemin est celui de « Bout en bout » (`cheminReseau` : plus court en nombre de liens, par les commutateurs, routeurs et pare-feu d'abord). Chaque équipement traversé devient une étape à son nom et à son icône ; chaque lien porte les ports de sa liaison, écrits dans le sens du chemin (`portsEntre`, aussi appliqué au lien direct). Les équipements déjà sur la page sont reliés sans être recréés, et un lien déjà tracé n'est pas doublé : ajouter deux serveurs du même commutateur d'accès partage le tronçon commun. La fenêtre annonce le chemin et le bouton devient « Ajouter le chemin (N tronçons) » ; décochée, elle signale les équipements par lesquels le réseau passe. `etapesVersEquipement` (`js/reseau.js`) ; `ajouterEtapeLiee` accepte une suite d'étapes.
+- **Recette** : test de logique (chemin à trois tronçons, ports retournés dans le sens du chemin, case décochée, équipement déjà présent, chemin déjà tracé non doublé, équipement de l'étape elle-même) ; essai Playwright dans Chrome sur la topologie de la démo (SW-DIST-NORD-1 → ESX-N101-01 par SW-ACC-N1-01, puis ESX-N101-02 sur le même tronçon), sans erreur de page.
+
 ## 0.37.0 — 8 décembre 2026 — étape liée choisie parmi les équipements du réseau
 
 - **Demande** : pour le bouton « Ajouter une étape liée », une fenêtre qui propose une étape vierge ou un équipement choisi dans la liste des équipements chargés dans le document.

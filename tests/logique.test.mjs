@@ -1844,3 +1844,31 @@ test('étape liée : choisie parmi les équipements du réseau du document', () 
     const vierge = logigramme.ajouterEtapeLiee(m, 'n:A', null);
     assert.equal(m.noeuds.find((x) => `n:${x.id}` === vierge).texte, 'Nouvelle étape');
 });
+
+test('étape liée : équipements intermédiaires du chemin, ports dans le sens du chemin', () => {
+    const reseaux = [{ nom: 'cascade.csv', equipements: [['CŒUR', 'picto:commutateur-niveau-3', 1], ['DIST', 'picto:commutateur', 1], ['ACC', 'picto:commutateur', 1], ['SRV', 'picto:serveur', 0]],
+        liaisons: [[1, 0, 'g1 – c1', ''], [1, 2, 'g2 – a1', ''], [2, 3, 'a5 – eth0', '']] }];
+    const graphe = reseau.grapheReseau([], reseaux);
+    const m = logigramme.analyser('flowchart TD\n    A@{ icon: "picto:commutateur-niveau-3", label: "CŒUR", pos: "b" }\n');
+    const r = reseau.etapesVersEquipement(graphe, m, 'A', 'srv');
+    assert.deepEqual(r.chemin, ['CŒUR', 'DIST', 'ACC', 'SRV']);
+    assert.deepEqual(r.etapes.map((e) => [e.nom, e.lien]), [['DIST', 'c1 – g1'], ['ACC', 'g2 – a1'], ['SRV', 'a5 – eth0']]);
+    // Sans intermédiaires : une étape, lien sans nom (pas de liaison directe)
+    const seul = reseau.etapesVersEquipement(graphe, m, 'A', 'SRV', { intermediaires: false });
+    assert.deepEqual(seul.etapes.map((e) => [e.nom, e.lien]), [['SRV', '']]);
+    // Ajout en chaîne ; ACC déjà sur la page : relié, pas recréé, pas de lien doublé
+    const m2 = logigramme.analyser('flowchart TD\n    A@{ icon: "picto:commutateur-niveau-3", label: "CŒUR", pos: "b" }\n    X@{ icon: "picto:commutateur", label: "ACC", pos: "b" }\n');
+    const r2 = reseau.etapesVersEquipement(graphe, m2, 'A', 'SRV');
+    assert.deepEqual(r2.etapes.map((e) => e.existant), [null, 'X', null]);
+    const cle = logigramme.ajouterEtapeLiee(m2, 'n:A', r2.etapes);
+    const code = logigramme.ecrire(m2);
+    assert.equal(m2.noeuds.length, 4);
+    assert.match(code, /A -->\|"c1 – g1"\| n1/);
+    assert.match(code, /n1 -->\|"g2 – a1"\| X/);
+    assert.match(code, /X -->\|"a5 – eth0"\| n2/);
+    assert.equal(cle, 'n:n2');
+    assert.equal(logigramme.ajouterEtapeLiee(m2, 'n:A', reseau.etapesVersEquipement(graphe, m2, 'A', 'SRV').etapes), 'n:n2');
+    assert.equal(m2.liens.length, 3, 'chemin déjà tracé : rien de doublé');
+    // L'équipement de l'étape sélectionnée elle-même : rien à ajouter
+    assert.deepEqual(reseau.etapesVersEquipement(graphe, m, 'A', 'cœur').etapes, []);
+});

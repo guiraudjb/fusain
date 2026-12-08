@@ -604,23 +604,29 @@ export function relier(modele, de, vers) {
     return `n:${noeud.id}`;
 }
 
-// Étape liée décrite par la fenêtre de choix (équipement du réseau du document) : { texte, icone, lien, existant }.
-// Sans description, étape vierge. Une étape existante de même nom est reliée plutôt que recréée.
+// Étapes liées décrites par la fenêtre de choix (équipements du réseau du document) : une description { texte, icone,
+// lien, existant } ou une suite de descriptions, ajoutées en chaîne depuis « de ». Sans description, étape vierge.
+// Une étape existante de même nom est reliée plutôt que recréée ; un lien déjà tracé entre deux étapes n'est pas doublé.
 export function ajouterEtapeLiee(modele, de, etape = null) {
-    if (!etape) return relier(modele, de, null);
-    const source = de.slice(2);
-    const lien = nouveauLien(source, etape.existant);
-    lien.texte = etape.lien || '';
-    if (etape.existant && modele.noeuds.some((n) => n.id === etape.existant)) {
-        modele.liens.push(lien);
-        return `n:${etape.existant}`;
+    const etapes = (Array.isArray(etape) ? etape : [etape]).filter(Boolean);
+    if (!etapes.length) return relier(modele, de, null);
+    let courant = de.slice(2);
+    for (const e of etapes) {
+        const origine = modele.noeuds.find((n) => n.id === courant);
+        let vers = e.existant && modele.noeuds.some((n) => n.id === e.existant) ? e.existant : null;
+        if (!vers) {
+            const noeud = ajouterNoeud(modele, origine?.groupe ?? null, e.texte || 'Nouvelle étape');
+            noeud.icone = e.icone || null;
+            vers = noeud.id;
+        }
+        if (vers !== courant && !modele.liens.some((l) => l.trait !== 'invisible' && ((l.de === courant && l.vers === vers) || (l.de === vers && l.vers === courant)))) {
+            const lien = nouveauLien(courant, vers);
+            lien.texte = e.lien || '';
+            modele.liens.push(lien);
+        }
+        courant = vers;
     }
-    const origine = modele.noeuds.find((n) => n.id === source);
-    const noeud = ajouterNoeud(modele, origine?.groupe ?? null, etape.texte || 'Nouvelle étape');
-    noeud.icone = etape.icone || null;
-    lien.vers = noeud.id;
-    modele.liens.push(lien);
-    return `n:${noeud.id}`;
+    return `n:${courant}`;
 }
 
 export function panneau(ctx) {

@@ -8,6 +8,7 @@ import { THEMES, rendreSchema, composerPage, decrireErreur, verifierPropositions
 import { diagnostiquer } from './diagnostic.js';
 import { SYNTAXES, TYPES_AIDE } from './syntaxes.js';
 import { ouvrirBoutEnBout } from './bout-en-bout.js';
+import { choisirEtapeLiee } from './etape-liee.js';
 import { serialiser, lireJson, lireFichier, telecharger, nomDocument, PAGES_MAX, RESEAUX_MAX } from './fichier.js';
 import { ALIAS_MAX } from './adresses.js';
 import { analyserTexteRiche, ecrireTexteRiche, memeStyle, STYLE_VIDE, COULEURS_TEXTE, COULEURS_STABILO } from './texte-riche.js';
@@ -1196,7 +1197,7 @@ function afficherPanneau() {
     const blocs = [];
     if (ui.mode === 'visuel') {
         if (vue.modele) {
-            blocs.push(...vue.editeur.panneau({ modele: vue.modele, selection: ui.selection, appliquer, selectionner, idPage: pageCourante().id }));
+            blocs.push(...vue.editeur.panneau({ modele: vue.modele, selection: ui.selection, appliquer, selectionner, idPage: pageCourante().id, choisirEtapeLiee: (modele, id) => choisirEtapeLiee(etat.doc, modele, id) }));
         } else if (vue.vierge) {
             blocs.push(h('div', { class: 'fusain-bloc' },
                 h('h2', {}, 'Page vierge'),

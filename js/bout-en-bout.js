@@ -57,7 +57,7 @@ export function ouvrirBoutEnBout(doc, ajouterPages) {
             const [texte, statut] = bilan(l);
             const entree = (cle, libelle) => {
                 const id = idUnique('equipement');
-                const champ = h('input', { class: 'fr-input', id, list: idListe, value: l[cle], autocomplete: 'off', placeholder: 'Nom de l\'équipement' });
+                const champ = h('input', { class: 'fr-input', type: 'text', id, list: idListe, value: l[cle], autocomplete: 'off', placeholder: 'Nom de l\'équipement' });
                 champ.addEventListener('change', () => { l[cle] = champ.value.trim(); redessiner(); });
                 return h('div', { class: 'fusain-champ fr-col-12 fr-col-md-6' }, h('label', { class: 'fr-label', for: id }, libelle), champ);
             };

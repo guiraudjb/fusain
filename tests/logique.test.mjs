@@ -1817,3 +1817,30 @@ test('Enregistrer sous : nom de fichier saisi', () => {
     const long = nomEnregistrementSur('x'.repeat(300));
     assert.ok(long.length <= 120 && long.endsWith('.fusain.json'));
 });
+
+test('étape liée : choisie parmi les équipements du réseau du document', () => {
+    const reseaux = [{ nom: 'essai.csv', equipements: [['SW-CŒUR', 'picto:commutateur', 1], ['SRV<A&B>', 'picto:serveur', 0], ['NAS-1', 'picto:stockage-nas', 0]], liaisons: [[0, 1, 'Gi1/0/1 – eth0', '']] }];
+    const graphe = reseau.grapheReseau([], reseaux);
+    assert.deepEqual(reseau.equipementsDuReseau(graphe).map((e) => e.nom), ['NAS-1', 'SRV<A&B>', 'SW-CŒUR']);
+    const m = logigramme.analyser('flowchart TD\n    A@{ icon: "picto:commutateur", label: "SW-CŒUR", pos: "b" }\n    B["NAS-1"]\n');
+    // Liaison connue : le lien porte les ports ; nom protégé pour Mermaid, icône reprise
+    const etape = reseau.etapeEquipement(graphe, m, 'A', 'srv<a&b>');
+    assert.deepEqual(etape, { nom: 'SRV<A&B>', texte: 'SRV#60;A#38;B#62;', icone: 'picto:serveur', lien: 'Gi1/0/1 – eth0', existant: null });
+    const cle = logigramme.ajouterEtapeLiee(m, 'n:A', etape);
+    const n = m.noeuds.find((x) => `n:${x.id}` === cle);
+    assert.equal(n.icone, 'picto:serveur');
+    const code = logigramme.ecrire(m);
+    assert.match(code, /icon: "picto:serveur", label: "SRV#60;A#38;B#62;"/);
+    assert.match(code, /A -->\|"Gi1\/0\/1 – eth0"\| n\d+/);
+    // Équipement déjà sur la page : relié, pas recréé ; inconnu : rien
+    const deja = reseau.etapeEquipement(graphe, m, 'A', 'NAS-1');
+    assert.equal(deja.existant, 'B');
+    const avant = m.noeuds.length;
+    assert.equal(logigramme.ajouterEtapeLiee(m, 'n:A', deja), 'n:B');
+    assert.equal(m.noeuds.length, avant);
+    assert.ok(m.liens.some((l) => l.de === 'A' && l.vers === 'B' && l.texte === ''));
+    assert.equal(reseau.etapeEquipement(graphe, m, 'A', 'inconnu'), null);
+    // Sans choix : étape vierge, comme avant
+    const vierge = logigramme.ajouterEtapeLiee(m, 'n:A', null);
+    assert.equal(m.noeuds.find((x) => `n:${x.id}` === vierge).texte, 'Nouvelle étape');
+});

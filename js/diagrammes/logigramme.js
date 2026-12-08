@@ -604,8 +604,27 @@ export function relier(modele, de, vers) {
     return `n:${noeud.id}`;
 }
 
+// Étape liée décrite par la fenêtre de choix (équipement du réseau du document) : { texte, icone, lien, existant }.
+// Sans description, étape vierge. Une étape existante de même nom est reliée plutôt que recréée.
+export function ajouterEtapeLiee(modele, de, etape = null) {
+    if (!etape) return relier(modele, de, null);
+    const source = de.slice(2);
+    const lien = nouveauLien(source, etape.existant);
+    lien.texte = etape.lien || '';
+    if (etape.existant && modele.noeuds.some((n) => n.id === etape.existant)) {
+        modele.liens.push(lien);
+        return `n:${etape.existant}`;
+    }
+    const origine = modele.noeuds.find((n) => n.id === source);
+    const noeud = ajouterNoeud(modele, origine?.groupe ?? null, etape.texte || 'Nouvelle étape');
+    noeud.icone = etape.icone || null;
+    lien.vers = noeud.id;
+    modele.liens.push(lien);
+    return `n:${noeud.id}`;
+}
+
 export function panneau(ctx) {
-    const { modele, selection, appliquer, selectionner } = ctx;
+    const { modele, selection, appliquer, selectionner, choisirEtapeLiee } = ctx;
     const blocs = [];
 
     blocs.push(h('div', { class: 'fusain-bloc' },
@@ -657,9 +676,12 @@ export function panneau(ctx) {
                 else delete m.styles[id];
             })),
             h('div', { class: 'fusain-actions' },
-                bouton('Ajouter une étape liée', { icone: 'add-line', variante: 'secondary', onclick: () => {
+                bouton(choisirEtapeLiee && !modele.agents ? 'Ajouter une étape liée…' : 'Ajouter une étape liée', { icone: 'add-line', variante: 'secondary', onclick: async () => {
+                    // Fenêtre de choix (étape vierge ou équipement du réseau du document) ; directe sans réseau
+                    const etape = choisirEtapeLiee && !modele.agents ? await choisirEtapeLiee(modele, id) : null;
+                    if (etape === false) return;
                     let cle;
-                    appliquer((m) => { cle = relier(m, selection, null); }, () => cle);
+                    appliquer((m) => { cle = ajouterEtapeLiee(m, selection, etape); }, () => cle);
                 } }),
                 bouton('Dupliquer', { icone: 'stack-line', onclick: () => {
                     let cle;
@@ -743,4 +765,4 @@ export function panneau(ctx) {
     return blocs;
 }
 
-export default { type: 'flowchart', types: ['flowchart', 'swimlane', 'agentflow'], nom: 'Logigramme', analyser, ecrire, elements, reperer, texte, renommer, supprimer, relier, peutRelier, placer, placable, groupeDe, panneau };
+export default { type: 'flowchart', ajouterEtapeLiee, types: ['flowchart', 'swimlane', 'agentflow'], nom: 'Logigramme', analyser, ecrire, elements, reperer, texte, renommer, supprimer, relier, peutRelier, placer, placable, groupeDe, panneau };

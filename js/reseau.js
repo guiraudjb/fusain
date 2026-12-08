@@ -1249,6 +1249,30 @@ export function grapheReseau(pages, reseaux = []) {
 }
 
 // Pourquoi deux équipements connus ne sont pas reliés : ils sont dans deux réseaux sans lien entre eux
+// Étape liée choisie parmi les équipements du réseau du document (bouton « Ajouter une étape liée » du logigramme)
+export function equipementsDuReseau(graphe) {
+    return [...graphe.equipements.values()].map((e) => ({ nom: e.nom, icone: e.icone || null })).sort((a, b) => comparerNoms(a.nom, b.nom));
+}
+
+// Nom d'équipement porté par une étape : 1re ligne du texte, ou titre de son cadre (pages produites par l'import)
+function nomEtape(modele, n) {
+    const cadre = n.groupe && (modele.groupes || []).find((g) => g.id === n.groupe);
+    if (cadre && cadre.id === `e_g_${n.id.replace(/^e_/, '')}`) return decoderTexte(cadre.titre).trim();
+    return decoderTexte(n.texte ?? n.id).split('\n')[0].trim();
+}
+
+// → { nom, texte, icone, lien, existant } : texte et lien écrits pour Mermaid ; lien = ports de la liaison connue entre
+// l'étape de départ et l'équipement ; existant = id de l'étape de la page qui porte déjà ce nom (reliée, pas recréée)
+export function etapeEquipement(graphe, modele, idSource, nom) {
+    const e = graphe.equipements.get(cleNom(nom));
+    if (!e) return null;
+    const source = modele.noeuds.find((n) => n.id === idSource);
+    const nomSource = source ? nomEtape(modele, source) : '';
+    const arete = nomSource ? graphe.aretes.get([cleNom(nomSource), cleNom(e.nom)].sort().join('|')) : null;
+    const existant = modele.noeuds.find((n) => n.id !== idSource && cleNom(nomEtape(modele, n)) === cleNom(e.nom));
+    return { nom: e.nom, texte: protegerTexte(e.nom), icone: e.icone || null, lien: arete?.ports ? protegerTexte(arete.ports) : '', existant: existant?.id || null };
+}
+
 export function raisonSansChemin(graphe, a, b) {
     const [ca, cb] = [cleNom(a), cleNom(b)];
     const [ea, eb] = [graphe.equipements.get(ca), graphe.equipements.get(cb)];

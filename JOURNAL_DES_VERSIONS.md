@@ -2,6 +2,13 @@
 
 Chaque version suit le même cycle : mesure ou essai → correction → recette (logique, Chrome, Firefox) → publication.
 
+## 0.37.0 — 8 décembre 2026 — étape liée choisie parmi les équipements du réseau
+
+- **Demande** : pour le bouton « Ajouter une étape liée », une fenêtre qui propose une étape vierge ou un équipement choisi dans la liste des équipements chargés dans le document.
+- **Correction** : le bouton devient « Ajouter une étape liée… » quand le document contient un réseau (champ `reseaux` des imports et pages réseau, lus par `grapheReseau`). La fenêtre (`js/etape-liee.js`) propose « Étape vierge » ou « Équipement du réseau du document (N) », avec saisie semi-automatique ; le message sous le champ annonce ce qui sera fait. L'équipement devient une étape à son nom (protégé pour Mermaid) et à son icône ; si une liaison est connue entre l'étape de départ et l'équipement, le lien porte ses ports ; un équipement déjà sur la page est relié sans être recréé. Sans réseau, le bouton reste direct ; la pastille « + » et la touche Inser ne changent pas. Logique pure : `equipementsDuReseau` et `etapeEquipement` (`js/reseau.js`), `ajouterEtapeLiee` (`js/diagrammes/logigramme.js`).
+- **Défaut corrigé au passage** : le piège de focus des fenêtres du DSFR prend tout `<input>` sans attribut `type` pour un bouton radio et lève une erreur (« reading 'keep' ») ; le champ d'équipement de « Bout en bout » en était atteint. `type="text"` ajouté.
+- **Recette** : test de logique (liste triée, nom piégé `SRV<A&B>`, ports sur le lien, équipement déjà présent, inconnu, étape vierge) ; essai Playwright dans Chrome sur un document portant la topologie de la démo (1 278 équipements) : équipement avec icône et ports, doublon relié, étape vierge, Annuler, aucune erreur de page.
+
 ## 0.36.0 — 7 décembre 2026 — choisir le nom du fichier à l'enregistrement
 
 - **Demande** : pouvoir changer le nom du fichier lors d'une sauvegarde.

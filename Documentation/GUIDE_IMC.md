@@ -12,6 +12,7 @@ FUSAIN lit les fichiers sur votre poste, sans les envoyer : le schéma est const
 | **Commutateur et périphériques** | CSV à 3 colonnes : commutateur, lien, périphérique | Section 6 | Indispensable : ordre des colonnes, noms, sens des liens, tri des lignes inutiles |
 | **Data center** | Le même CSV, avec une 4e colonne VLAN facultative | Section 6 | Comme ci-dessus, plus la colonne VLAN |
 | **Routage d'un commutateur Comware** | La configuration du commutateur (texte), et une liste d'alias en option | Section 7 bis | Aucun : la configuration est collée telle quelle |
+| **Niveau 3 d'un parc Comware** | Les configurations de tous les commutateurs et routeurs de niveau 3 : plusieurs fichiers ou une archive ZIP | Section 7 ter | Aucun : les fichiers sont chargés tels quels |
 
 Les deux derniers modules ne reconnaissent **pas** les intitulés d'IMC : ils lisent les colonnes **par position**. Un export d'IMC n'y entre donc jamais tel quel.
 
@@ -232,6 +233,53 @@ Ce module dessine les **routes statiques** d'un commutateur HPE Comware (série 
 5. Contrôles du bilan : doublons écartés, lignes refusées (masque non contigu, prochain saut manquant), adresses de réseau corrigées (bits d'hôte), alias qui ne correspondent à aucune route, routes IPv6 ignorées.
 
 Pages créées : une vue d'ensemble (le commutateur en haut, les VRF côte à côte, le nombre de sous-réseaux routés sous chaque prochain saut), puis une page par VRF. Une VRF de plus de 60 sous-réseaux (réglable) est coupée par prochain saut. Un sous-réseau routé par deux prochains sauts n'a qu'un nœud : la route de préférence la plus élevée (secours) est en pointillé. La description de la route est écrite sur le trait, sauf si la case est décochée.
+
+## 7 ter. « Niveau 3 d'un parc Comware » : WAN, MAN, LAN, VRF, OSPF
+
+Ce module lit **ensemble** les configurations de tous les équipements de niveau 3 (commutateurs de cœur, de distribution, routeurs) et dessine l'infrastructure de routage : vue d'ensemble WAN / MAN / LAN, une page par VRF, une page par aire OSPF.
+
+### 7 ter.1 Obtenir les configurations depuis IMC
+
+Le centre de configuration d'IMC (*Intelligent Configuration Center*, iCC) garde une sauvegarde de la configuration courante de chaque équipement géré. Les intitulés varient selon la version d'IMC ; ceux qui suivent sont ceux d'IMC PLAT 7.3 et n'ont pas pu être vérifiés sur chaque version.
+
+1. Vérifiez que les sauvegardes sont récentes : **Service › Configuration Center › Configuration Files** (ou *Backup History*). Au besoin, lancez une sauvegarde immédiate des équipements de niveau 3 (*Backup*), ou planifiez-la (*Backup Schedule*).
+2. Sélectionnez les équipements de niveau 3 (filtrez par catégorie *Router* et *Switch* de cœur ou de distribution), puis **Export** : IMC remet les fichiers de configuration courante (*running*), un par équipement, souvent dans une archive ZIP.
+3. À défaut d'export groupé, ouvrez la configuration de chaque équipement (*View*) et enregistrez-la en `.txt`, ou relevez-la sur l'équipement : `display current-configuration` (sans `| include`, pour garder interfaces, VRF et OSPF), en désactivant la pagination (`screen-length disable`).
+4. Par l'API REST d'IMC, iCC expose aussi la liste et le contenu des fichiers de configuration ; les chemins exacts dépendent de la version et ne sont pas documentés ici.
+
+Gardez **un fichier par équipement**. Les fichiers sans ligne `sysname` prennent le nom du fichier.
+
+### 7 ter.2 Ce que FUSAIN lit
+
+| Élément | Lignes Comware | Usage |
+|---|---|---|
+| Nom | `sysname` | Nom de l'équipement |
+| VRF | `ip vpn-instance NOM` | Une page par VRF |
+| Interfaces | `interface …`, `description`, `ip binding vpn-instance`, `ip address A M [sub]`, `vrrp vrid N virtual-ip`, `shutdown`, `ospf N area A` | Sous-réseaux connectés ; une interface éteinte est ignorée |
+| OSPF | `ospf N [router-id R] [vpn-instance V]`, `area A`, `network N J`, `stub` / `nssa`, `silent-interface`, `import-route`, `default-route-advertise` | Aires, adjacences, ABR, ASBR, redistribution |
+| Routes statiques | `ip route-static …` (comme en 7 bis) | Voisins hors parc, routes entre équipements, routes de secours |
+| BGP | `bgp AS`, `peer A as-number N` | Voisins eBGP (opérateurs) |
+
+### 7 ter.3 Comment FUSAIN déduit la topologie et les zones
+
+- **Liaison de niveau 3** : un sous-réseau configuré sur deux équipements du parc (lien de transit, souvent en /30 ou /31). Sur trois équipements ou plus, c'est un **segment partagé**, dessiné comme un nœud relié à chacun.
+- **Adjacence OSPF** : les deux interfaces sont dans la même aire OSPF de la même VRF, et aucune n'est silencieuse. Trait épais.
+- **Voisin hors parc** : un prochain saut de route statique, ou un pair BGP, qui n'appartient à aucune configuration chargée (opérateur, FAI, pare-feu). Son nom vient des alias, sinon de la description de la route, sinon de son adresse.
+- **WAN** : un équipement relié à un voisin hors parc qui a une adresse publique, est un pair eBGP ou dont les descriptions parlent de WAN, MPLS, opérateur, Internet, FAI ou VPN. Le nom de l'équipement peut aussi le dire.
+- **MAN** : un équipement dont le nom évoque le cœur (MAN, CORE, CŒUR, BACKBONE, DORSALE…), ou qui porte au moins deux liaisons de transit et peu de réseaux d'extrémité.
+- **LAN** : les autres. Leurs réseaux d'extrémité (sous-réseaux sur un seul équipement) sont les réseaux LAN.
+
+La fenêtre montre la zone de chaque équipement et la raison du classement. Corrigez-la dans la liste si elle ne convient pas : les pages sont recalculées.
+
+### 7 ter.4 Pages créées
+
+- **Vue d'ensemble** : un cadre WAN (voisins hors parc et routeurs de bordure, en haut), un cadre MAN, un cadre LAN. Les liaisons de transit sont regroupées par paire d'équipements et portent leur sous-réseau et leur aire OSPF. Chaque équipement indique sa loopback, ses rôles OSPF (ABR, ASBR et ce qu'il redistribue) et son nombre de réseaux LAN.
+- **Une page par VRF** et une pour la table globale : liaisons avec leurs interfaces, segments partagés, voisins hors parc avec les routes statiques qui y mènent (route de secours en pointillé), réseaux LAN de chaque équipement (12 au plus par défaut).
+- **Une page par aire OSPF** : routeurs de l'aire, adjacences, réseaux annoncés sans voisin, voisins dont les routes sont redistribuées par un ASBR.
+
+Le réseau de niveau 3 peut être enregistré avec le document pour tracer des chemins avec « Bout en bout ». Exemple : `Documentation/exemples-reseau/comware-parc-niveau3.zip` (sept configurations fictives, aussi en clair dans `parc-niveau3/`).
+
+Limites : IPv6, BGP au-delà des voisins (politiques, préfixes annoncés), IS-IS et RIP ne sont pas lus. Les configurations Cisco ou Aruba ne sont pas reconnues.
 
 ## 8. Problèmes fréquents
 

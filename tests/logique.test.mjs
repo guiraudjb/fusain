@@ -1872,3 +1872,65 @@ test('étape liée : équipements intermédiaires du chemin, ports dans le sens 
     // L'équipement de l'étape sélectionnée elle-même : rien à ajouter
     assert.deepEqual(reseau.etapesVersEquipement(graphe, m, 'A', 'cœur').etapes, []);
 });
+
+// ---------- Niveau 3 d'un parc Comware (Documentation/exemples-reseau/parc-niveau3/, configurations fictives) ----------
+test('niveau 3 : lecture d\'une configuration Comware (VRF, interfaces, OSPF, BGP, vue BGP à « # » indentés)', async () => {
+    const n3 = await import('../js/niveau3.js');
+    const texte = lireFichierReseau(cheminReseau(new URL('../Documentation/exemples-reseau/parc-niveau3/RTR-WAN-PARIS.cfg', import.meta.url))).toString();
+    const cfg = n3.lireConfigComware(texte, 'RTR-WAN-PARIS.cfg');
+    assert.equal(cfg.nom, 'RTR-WAN-PARIS');
+    assert.ok(cfg.vrfs.has('VRF_ADMIN'));
+    assert.deepEqual(cfg.interfaces.map((i) => i.nom), ['LoopBack0', 'GigabitEthernet1/0/1', 'GigabitEthernet1/0/2', 'GigabitEthernet1/0/3', 'GigabitEthernet1/0/4']);
+    assert.equal(cfg.interfaces[1].adresses[0].cidr, '203.0.113.0/30');
+    assert.equal(cfg.ospf[0].routerId, '10.255.0.1');
+    assert.deepEqual(cfg.ospf[0].importe, ['static']);
+    assert.ok(cfg.ospf[0].defaut);
+    assert.equal(cfg.ospf[0].aires.get('0.0.0.0').reseaux.length, 3);
+    assert.deepEqual(cfg.bgp, { as: 65010, pairs: [{ ip: '203.0.113.1', as: 3215, vrf: '' }] });
+    assert.equal(cfg.routes.length, 3);
+    // Sans indentation (configuration recollée) : les vues se lisent quand même ; « ospf 1 area » d'interface n'ouvre pas de vue
+    const plat = n3.lireConfigComware('sysname R1\ninterface Vlan-interface10\nip address 10.1.1.1 255.255.255.0\nospf 1 area 10\n#\nospf 1\narea 10\nnetwork 10.1.1.0 0.0.0.255\n#\nip route-static 0.0.0.0 0 10.1.1.254\n');
+    assert.equal(plat.interfaces[0].ospf.aire, '0.0.0.10');
+    assert.equal(plat.ospf[0].aires.get('0.0.0.10').reseaux.length, 1);
+    assert.equal(plat.routes.length, 1);
+    assert.equal(n3.aireOspf('20'), '0.0.0.20');
+    assert.equal(n3.aireCourte('0.0.0.20'), '20');
+    assert.ok(n3.adressePrivee('10.1.2.3') && n3.adressePrivee('100.64.1.1') && !n3.adressePrivee('203.0.113.1'));
+});
+
+test('niveau 3 : parc d\'exemple → liaisons, aires, classement WAN / MAN / LAN, pages', async () => {
+    const n3 = await import('../js/niveau3.js');
+    const noms = ['RTR-WAN-PARIS', 'RTR-WAN-SECOURS', 'CORE-MAN-A', 'CORE-MAN-B', 'SITE-NORD-L3', 'SITE-SUD-L3', 'SITE-EST-L3'];
+    const configs = noms.map((n) => n3.lireConfigComware(lireFichierReseau(cheminReseau(new URL(`../Documentation/exemples-reseau/parc-niveau3/${n}.cfg`, import.meta.url))).toString(), `${n}.cfg`));
+    const an = n3.analyserNiveau3(configs);
+    const zone = (n) => an.equipements.get(n).zone;
+    assert.deepEqual(noms.map(zone), ['WAN', 'WAN', 'MAN', 'MAN', 'LAN', 'LAN', 'LAN']);
+    assert.equal(an.liaisons.length, 9);
+    const est = an.liaisons.find((l) => l.cidr === '10.0.1.12/30');
+    assert.equal(est.ospf, null, 'SITE-EST sans OSPF');
+    assert.equal(est.statiques.length, 2, 'routes statiques dans les deux sens');
+    assert.equal(an.liaisons.find((l) => l.cidr === '10.0.1.0/30').ospf, '0.0.0.10');
+    assert.deepEqual(an.segments.map((s) => [s.vrf, s.cidr, s.membres.length, s.ospf]), [['VRF_ADMIN', '10.90.0.0/28', 4, '0.0.0.0']]);
+    // Voisins hors parc : FAI et MPLS en WAN (adresse publique, eBGP) ; pare-feu privé des invités : LAN
+    const ext = (ip) => [...an.externes.values()].find((e) => e.ip === ip);
+    assert.equal(ext('203.0.113.1').bgp, 3215);
+    assert.equal(ext('203.0.113.1').zone, 'WAN');
+    assert.equal(ext('10.10.98.1').zone, 'LAN');
+    assert.ok(an.equipements.get('CORE-MAN-A').abr.has(''));
+    assert.ok(an.equipements.get('RTR-WAN-PARIS').asbr.has(''));
+    // Interface éteinte : pas de réseau LAN ; interfaces silencieuses : réseaux annoncés sans voisin
+    assert.equal(an.equipements.get('SITE-EST-L3').lan.length, 2);
+    assert.equal(an.aires.find((a) => a.aire === '0.0.0.10').type, 'stub');
+    // Classement imposé
+    const impose = n3.analyserNiveau3(configs, { zones: n3.lireZones('SITE-* = MAN').regles });
+    assert.equal(impose.equipements.get('SITE-SUD-L3').zone, 'MAN');
+    const r = n3.produirePagesNiveau3(an, {});
+    assert.deepEqual(r.pages.map((p) => p.nom), ['Niveau 3 — vue d\'ensemble WAN, MAN, LAN', 'Niveau 3 — VRF_ADMIN', 'Niveau 3 — VRF_INVITES', 'Niveau 3 — Table globale',
+        'Niveau 3 — OSPF aire 0 (VRF_ADMIN)', 'Niveau 3 — OSPF aire 0', 'Niveau 3 — OSPF aire 10', 'Niveau 3 — OSPF aire 20']);
+    for (const p of r.pages) {
+        const m = logigramme.analyser(p.code);
+        assert.equal(logigramme.ecrire(m), p.code, `${p.nom} : relu à l'identique`);
+    }
+    assert.match(r.pages[0].code, /subgraph e_g_WAN \["WAN"\]/);
+    assert.match(r.pages[0].code, /e_x_MPLS_secours -\.-\|"statique \(secours\) : défaut, 172\.20\.0\.0\/16"\|/);
+});

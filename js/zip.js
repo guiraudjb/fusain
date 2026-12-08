@@ -59,7 +59,7 @@ export async function lireZip(octets, { tailleMax = Infinity } = {}) {
         entrees.set(new TextDecoder().decode(octets.subarray(p + 46, p + 46 + longNom)), { methode, taille, local });
         p += total;
     }
-    return async (nom) => {
+    const lire = async (nom) => {
         const e = entrees.get(nom);
         if (!e) return null;
         const debut = e.local + 30 + vue.getUint16(e.local + 26, true) + vue.getUint16(e.local + 28, true);
@@ -68,6 +68,9 @@ export async function lireZip(octets, { tailleMax = Infinity } = {}) {
         if (e.methode !== 8) throw new Error('L\'archive utilise une compression non prise en charge.');
         return decompresser(donnees, tailleMax);
     };
+    // Noms des fichiers de l'archive (dossiers exclus), pour qui veut tout lire
+    lire.noms = [...entrees.keys()].filter((n) => !n.endsWith('/'));
+    return lire;
 }
 
 // Écriture : [{ nom, donnees (texte ou octets) }] → octets de l'archive. Noms en UTF-8 ; chaque fichier est

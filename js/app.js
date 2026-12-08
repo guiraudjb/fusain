@@ -19,6 +19,7 @@ import { editeurPour } from './diagrammes/index.js';
 import { MODELES, CATEGORIES, MODELE_INITIAL } from './modeles.js';
 import { rendreMarkdown } from './markdown.js';
 import { ouvrirImportReseau, ouvrirImportCommutateurs, ouvrirImportRoutage } from './import-reseau.js';
+import { ouvrirImportNiveau3 } from './import-niveau3.js';
 import { brancherNavigation, borner, ancrer } from './navigation.js';
 import { controlerCode } from './controles.js';
 import { estModeDiaporama, enregistrerSessionDiaporama, demarrerDiaporama, estBrouillonParDefaut, chargerDocumentDemonstration } from './diaporama.js';
@@ -1376,6 +1377,9 @@ function ouvrirModeles(action) {
                 h('span', { class: 'fr-badge fr-badge--sm fr-badge--no-icon fr-badge--new' }, 'Nouvelles pages')) : null,
             id === 'reseaux' ? h('button', { type: 'button', class: 'fusain-modele', onclick: () => { fermerModale(dialogue); ouvrirImportRoutage(ajouterPages, { alias: etat.doc.alias || [] }); } },
                 h('span', { class: 'fusain-modele__nom' }, 'Routage d\'un commutateur Comware (ip route-static, alias)…'),
+                h('span', { class: 'fr-badge fr-badge--sm fr-badge--no-icon fr-badge--new' }, 'Nouvelles pages')) : null,
+            id === 'reseaux' ? h('button', { type: 'button', class: 'fusain-modele', onclick: () => { fermerModale(dialogue); ouvrirImportNiveau3(ajouterPages, { alias: etat.doc.alias || [] }); } },
+                h('span', { class: 'fusain-modele__nom' }, 'Niveau 3 d\'un parc Comware : WAN, MAN, LAN, VRF, OSPF (configurations IMC)…'),
                 h('span', { class: 'fr-badge fr-badge--sm fr-badge--no-icon fr-badge--new' }, 'Nouvelles pages')) : null),
         ]));
     const dialogue = modale('fusain-modale-modeles', action === 'ajouter' ? 'Nouvelle page' : 'Modèles de schémas', contenu);
@@ -1572,6 +1576,7 @@ const EXEMPLES_CARTES = [
 
 const EXEMPLES_RESEAU = [
     ['comware-routes.cfg', 'Routage d\'un commutateur Comware', 'configuration fictive : sysname, routes statiques dans cinq VRF et la table globale (route par défaut, route de secours, NULL0, un doublon) ; pour « Routage d\'un commutateur Comware »'],
+    ['comware-parc-niveau3.zip', 'Parc Comware pour le niveau 3', 'archive de sept configurations fictives (deux routeurs WAN, MPLS et Internet, eBGP ; deux cœurs MAN en boucle ; trois sites LAN ; OSPF aires 0, 10 et 20, VRF d\'administration et d\'invités, routes statiques et de secours) ; pour « Niveau 3 d\'un parc Comware »'],
     ['comware-alias.txt', 'Alias du routage', 'alias fictifs des prochains sauts (pare-feu, SBC) et de quelques sous-réseaux routés, à coller dans la même fenêtre'],
     ['imc-liens.xlsx', 'Liste des liens (Excel)', 'export « Gestion des liens » d\'HPE IMC : siège et agence, VLAN, agrégat, lien en panne'],
     ['imc-liens.csv', 'Liste des liens (CSV)', 'le même tableau, précédé d\'une ligne de titre comme dans l\'export'],
@@ -1642,6 +1647,7 @@ function ouvrirAPropos() {
             h('li', {}, 'Les pages créées sont des logigrammes ordinaires, entièrement modifiables ; un seul Ctrl+Z retire l\'import. Les fichiers sont lus dans le navigateur, sans envoi.')),
         h('p', { class: 'fr-text--sm' }, 'Depuis la 0.30.0, « Commutateur et périphériques » dessine un ou plusieurs commutateurs et leurs périphériques à partir d\'un fichier à trois colonnes (commutateur, lien, périphérique), sans intitulés imposés : une page pour l\'ensemble ou une par commutateur, nom du lien sur le trait, agrégats en trait épais. Les noms peuvent contenir les caractères de la syntaxe de Mermaid (guillemets, crochets, chevrons, #, &, |…) : ils sont écrits de façon à s\'afficher tels quels.'),
         h('p', { class: 'fr-text--sm' }, 'Depuis la 0.34.0, « Routage d\'un commutateur Comware » dessine les routes statiques d\'un commutateur HPE Comware à partir de sa configuration collée ou chargée (lignes « ip route-static », VRF par « vpn-instance ») : le commutateur, ses prochains sauts, puis les sous-réseaux routés, un cadre par VRF ; une vue d\'ensemble puis une page par VRF. Des alias (« 192.168.254.1 = FW-PROD », « 10.10.10.0/24 = Applications ») nomment prochains sauts et sous-réseaux ; ils sont enregistrés avec le document.'),
+        h('p', { class: 'fr-text--sm' }, 'Depuis la 0.38.0, « Niveau 3 d\'un parc Comware » lit ensemble les configurations de tous les commutateurs et routeurs (sauvegardes du centre de configuration d\'IMC, plusieurs fichiers ou une archive ZIP) : VRF, interfaces et adresses, OSPF (aires, réseaux, redistribution), routes statiques, voisins BGP. Les liaisons de niveau 3 se déduisent des sous-réseaux partagés et chaque équipement est classé WAN, MAN ou LAN d\'après les configurations, classement corrigeable. Pages : vue d\'ensemble WAN / MAN / LAN, une page par VRF, une page par aire OSPF.'),
         h('p', { class: 'fr-text--sm' }, 'Pour obtenir ces fichiers depuis IMC (liste des liens, descriptions des ports, API, sauvegardes de configuration, SNMP) et les retravailler avant l\'import, voir le guide ', document_('./Documentation/GUIDE_IMC.md', 'Obtenir les fichiers d\'HPE IMC'), '. Exports fictifs pour essayer l\'import (noms de colonnes documentés par HPE, équipements inventés) :'),
         h('ul', {}, EXEMPLES_RESEAU.map(([fichier, nom, detail]) => h('li', {},
             h('a', { class: 'fr-link', href: `./Documentation/exemples-reseau/${fichier}`, download: fichier }, nom), ` — ${detail}`))),

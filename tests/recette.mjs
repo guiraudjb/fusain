@@ -403,7 +403,7 @@ await p.click('.fr-header__tools-links [data-action="apropos"]'); await p.waitFo
 {
     const cartes = await p.locator('#fusain-modale-apropos a[download][href*="cartes/exemples/"]').count();
     const reseaux = await p.locator('#fusain-modale-apropos a[download][href*="exemples-reseau/"]').count();
-    ok('à propos : jeux d\'exemple (3 cartes, 15 réseaux)', cartes === 3 && reseaux === 15, `${cartes} cartes, ${reseaux} réseaux`);
+    ok('à propos : jeux d\'exemple (3 cartes, 16 réseaux)', cartes === 3 && reseaux === 16, `${cartes} cartes, ${reseaux} réseaux`);
 }
 f = await dl(() => p.click('#fusain-modale-apropos a[download="france-departements.csv"]'));
 ok('à propos : jeu d\'exemple téléchargé', fs.readFileSync(f, 'utf8').startsWith('CODE_GEO,') && fs.statSync(f).size > 5000, `${fs.statSync(f).size} o`);

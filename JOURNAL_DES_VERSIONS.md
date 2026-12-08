@@ -2,6 +2,17 @@
 
 Chaque version suit le même cycle : mesure ou essai → correction → recette (logique, Chrome, Firefox) → publication.
 
+## 0.38.0 — 8 décembre 2026 — niveau 3 d'un parc Comware : WAN, MAN, LAN, VRF, OSPF
+
+- **Demande** : à partir de l'extraction d'HPE IMC des éléments de routage du parc de commutateurs (routes statiques, OSPF, VRF), disposer de schémas réseau de niveau 3 de l'infrastructure, qui compte un WAN, un MAN et plusieurs LAN. Source retenue : les sauvegardes de configuration du centre de configuration d'IMC ; classement WAN / MAN / LAN déduit des configurations.
+- **Lecture** (`js/niveau3.js`, logique pure) : `lireConfigComware` lit `sysname`, VRF, interfaces (adresses, secondaires, VRF, VRRP, `shutdown`, OSPF d'interface), processus OSPF (router-id, VRF, aires, `network` à masque joker, stub / nssa, interfaces silencieuses, `import-route`, `default-route-advertise`), voisins BGP et routes statiques (lecteur de la 0.34.0). Les vues se lisent aussi dans une configuration sans indentation ; les « # » indentés de la vue BGP ne la ferment pas.
+- **Analyse** (`analyserNiveau3`) : liaisons de niveau 3 (sous-réseau sur deux équipements) et segments partagés (trois ou plus) ; adjacences OSPF ; ABR, ASBR ; routes statiques entre équipements du parc ou vers des voisins hors parc ; voisins eBGP. Classement : WAN si relié à un voisin hors parc à adresse publique, eBGP ou décrit comme WAN / MPLS / opérateur / Internet ; MAN par le nom ou par au moins deux liaisons de transit et peu de réseaux d'extrémité ; LAN sinon. Un pare-feu privé qui reçoit la route par défaut ne fait pas d'un site un WAN. Raisons affichées, zones corrigeables.
+- **Pages** (`produirePagesNiveau3`) : vue d'ensemble (cadres WAN, MAN, LAN empilés : les liens sont orientés de la zone haute vers la zone basse, car Mermaid range les éléments dans le sens des liens ; voisins WAN au-dessus de leur routeur, sans flèche), une page par VRF, une page par aire OSPF ; aires écrites en décimal. Pages en portrait. Le réseau de niveau 3 peut être enregistré avec le document pour « Bout en bout ».
+- **Fenêtre** (`js/import-niveau3.js`) : plusieurs fichiers ou archive ZIP (`lireZip` donne désormais la liste des noms), ajouts successifs, tableau des équipements avec zone corrigeable, raison, VRF, aires, routes ; alias partagés avec le routage d'un commutateur.
+- **Exemple** : `Documentation/exemples-reseau/comware-parc-niveau3.zip` et `parc-niveau3/` (sept configurations fictives : deux routeurs WAN, MPLS en eBGP et Internet, deux cœurs MAN en boucle, trois sites LAN dont un sans OSPF, aires 0, 10 stub et 20, VRF d'administration et d'invités).
+- **Documentation** : guide IMC section 7 ter (export d'iCC, lignes lues, règles de déduction, pages, limites).
+- **Recette** : deux tests de logique (lecture, configuration sans indentation, parc d'exemple : 9 liaisons, segment VRF_ADMIN, zones, eBGP, ABR / ASBR, aire stub, classement imposé, huit pages relues à l'identique) ; « jeux d'exemple » de la recette Chrome passé à 16 ; essai Playwright dans Chrome (archive ZIP, zone corrigée, huit pages rendues, aucune erreur).
+
 ## 0.37.1 — 8 décembre 2026 — étape liée : équipements intermédiaires et nom des liens
 
 - **Demande** : à l'ajout d'une étape liée choisie dans le réseau, les équipements intermédiaires et le nom des liens manquaient ; une case cochée par défaut doit les ajouter.

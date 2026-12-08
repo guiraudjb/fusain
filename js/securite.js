@@ -5,6 +5,23 @@ export const TAILLE_MAX_CODE = 50000;
 export const TAILLE_MAX_CARTE = 400000;
 export const LIENS_MAX = 500;
 export const DELAI_MAX_RENDU = 10000;
+// Au-delà, une ligne n'est pas lue par l'édition visuelle ni par les contrôles du code : le schéma reste modifiable par
+// le code. Certaines lectures ont un coût qui croît vite avec la longueur d'une ligne, et un fichier reçu piégé
+// figerait l'onglet à chaque ouverture (il est repris comme brouillon)
+export const LIGNE_MAX_EDITION = 2000;
+
+export function ligneTropLongue(code) {
+    let debut = 0;
+    const texte = String(code ?? '');
+    while (debut <= texte.length) {
+        const fin = texte.indexOf('\n', debut);
+        const bout = fin < 0 ? texte.length : fin;
+        if (bout - debut > LIGNE_MAX_EDITION) return texte.slice(0, debut).split('\n').length;
+        if (fin < 0) return 0;
+        debut = fin + 1;
+    }
+    return 0;
+}
 
 const CLES_INTERDITES = new Set([
     '__proto__', 'constructor', 'prototype',

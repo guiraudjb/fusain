@@ -66,6 +66,26 @@ Les bibliothèques embarquées ne présentaient aucune vulnérabilité connue. T
 | S9 | Faible | **Chemin d'écriture tiré d'un fichier source**. Le code INSEE lu dans le CSV de la Base Adresse Nationale servait de nom de fichier sans contrôle. | `outils/adresses.py` | Seul un code INSEE de commune est admis. |
 | S10 | Faible | **Outils lancés sous Windows**. Les chemins étaient écrits avec `\`, ce qui donnait un service worker invalide et 35 000 fichiers d'adresses énumérés. | `outils/generer.py`, `outils/cartes.py` | Chemins écrits en `/` (`as_posix()`). |
 
+### Complément du 9 décembre 2026 (0.38.1)
+
+Revue des changements de la 0.22.0 à la 0.38.0 selon la méthode de Strix (carte des entrées, des points sensibles et
+des protections, puis chasse par classe de faille), complétée par une mesure du temps de lecture de chaque analyseur sur
+2 900 lignes piégées. Deux blocages de la même famille que S1 ont été trouvés dans les éditeurs visuels.
+
+| # | Gravité | Constat | Lieu | Correction (0.38.1) |
+|---|---|---|---|---|
+| S11 | Élevée | **Blocage de l'onglet (ReDoS) dans le logigramme**. La lecture des propriétés `id@{ … }` avait un coût cubique : `A@{ ` + 4 000 espaces sans accolade fermante prend 23,6 s dans Chrome. L'éditeur visuel lit la page dès l'ouverture d'un fichier, et le document est repris comme brouillon : l'onglet se figeait de nouveau à chaque démarrage. | `js/diagrammes/logigramme.js` (depuis 0.27.1), aussi atteint par `js/controles.js` | Expression sans quantificateurs concurrents, espaces retirés après lecture. |
+| S12 | Élevée | **Blocage de l'onglet (ReDoS) dans le diagramme de séquence**. L'expression qui lit un message avait un coût plus que cubique : `A->` + 1 000 espaces prend 54 s. Même chemin que S11. Présent depuis la 0.1.0. | `js/diagrammes/sequence.js` | Message lu sans expression régulière (recherche de la flèche, puis du premier `:`), résultats identiques sur 300 000 lignes de comparaison. |
+
+Défense en profondeur, comme pour S1 : une page dont une ligne dépasse 2 000 caractères n'est plus lue par l'édition
+visuelle ni par les contrôles du code (`ligneTropLongue`, `js/securite.js`) ; elle reste modifiable par le code. Un test
+vérifie que des lignes piégées de 20 000 caractères sont traitées en moins de 2 s.
+
+Autres points relevés, sans effet aujourd'hui : `lireZones` (`js/niveau3.js`) transforme chaque `*` en `.*`, ce qui
+deviendrait coûteux s'il était branché sur une saisie (il n'est appelé que par les tests) ; un style nommé `__proto__`
+remplace le prototype d'un objet local du logigramme, sans conséquence trouvée. La recommandation R2 est appliquée
+depuis la 0.25.0 (`modulepreload` avec `integrity` pour chaque module).
+
 ### Points examinés sans défaut
 
 - **Fichiers ouverts** : la validation champ par champ refuse les clés `__proto__`, `constructor` et `prototype`.

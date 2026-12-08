@@ -3,7 +3,7 @@ import { VERSION, DATE_VERSION } from './version.js';
 import { h, s, vider, bouton, champ, champTexte, champSelect, annoncer, message, modale, ouvrirModale, fermerModale, confirmer } from './dom.js';
 import { etat, abonner, charger, modifier, allerPage, annuler, retablir, peutAnnuler, peutRetablir, pageCourante, nouveauDocument, nouvellePage, idPage, marquerEnregistre } from './etat.js';
 import { FORMATS, MM_PAR_PX, dimensions } from './formats.js';
-import { typeDiagramme, nomEnregistrementSur, TAILLE_MAX_CODE, TAILLE_MAX_CARTE } from './securite.js';
+import { typeDiagramme, nomEnregistrementSur, ligneTropLongue, LIGNE_MAX_EDITION, TAILLE_MAX_CODE, TAILLE_MAX_CARTE } from './securite.js';
 import { THEMES, rendreSchema, composerPage, decrireErreur, verifierPropositions } from './rendu.js';
 import { diagnostiquer } from './diagnostic.js';
 import { SYNTAXES, TYPES_AIDE } from './syntaxes.js';
@@ -194,6 +194,11 @@ function analyserPage() {
         vue.motif = typeDiagramme(page.code) === 'plantuml'
             ? 'Ce schéma est écrit en syntaxe PlantUML (@startuml … @enduml). Vous pouvez le modifier dans le code ou le convertir en un clic pour activer l\'édition visuelle à la souris.'
             : 'L\'édition visuelle n\'est pas encore disponible pour ce type de schéma : il se modifie par le code.';
+        return;
+    }
+    const longue = ligneTropLongue(page.code);
+    if (longue) {
+        vue.motif = `La ligne ${longue} dépasse ${LIGNE_MAX_EDITION.toLocaleString('fr-FR')} caractères : l'édition visuelle n'est pas proposée pour ce schéma, qui se modifie par le code.`;
         return;
     }
     try {

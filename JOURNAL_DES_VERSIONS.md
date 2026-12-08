@@ -2,6 +2,12 @@
 
 Chaque version suit le même cycle : mesure ou essai → correction → recette (logique, Chrome, Firefox) → publication.
 
+## 0.38.1 — 9 décembre 2026 — sécurité : deux blocages de l'onglet corrigés
+
+- **Mesure** : revue de sécurité des changements depuis la 0.22.0 (méthode de Strix) et chronométrage de chaque analyseur sur 2 900 lignes piégées (Chrome sans tête). Deux expressions régulières à coût explosif, lues dès l'ouverture d'un fichier et reprises avec le brouillon à chaque démarrage : S11 (`id@{ … }` du logigramme, 23,6 s pour 4 000 espaces) et S12 (message de séquence, 54 s pour 1 000 espaces). Détail dans `AUDIT_SECURITE_FUSAIN.md`, complément du 9 décembre.
+- **Correction** : propriétés `@{ }` lues par une expression sans quantificateurs concurrents ; messages de séquence lus sans expression régulière (`lireMessage`), avec des résultats identiques à l'ancienne lecture sur 300 000 lignes. Garde commune `ligneTropLongue` (`js/securite.js`) : au-delà de 2 000 caractères sur une ligne, la page se modifie par le code, avec un message, et les contrôles du code ne relisent pas le logigramme.
+- **Recette** : test de logique (lignes piégées de 20 000 caractères traitées en moins de 2 s, lectures inchangées, garde) ; 101 tests de logique réussis.
+
 ## 0.38.0 — 8 décembre 2026 — niveau 3 d'un parc Comware : WAN, MAN, LAN, VRF, OSPF
 
 - **Demande** : à partir de l'extraction d'HPE IMC des éléments de routage du parc de commutateurs (routes statiques, OSPF, VRF), disposer de schémas réseau de niveau 3 de l'infrastructure, qui compte un WAN, un MAN et plusieurs LAN. Source retenue : les sauvegardes de configuration du centre de configuration d'IMC ; classement WAN / MAN / LAN déduit des configurations.

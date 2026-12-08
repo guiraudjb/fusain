@@ -1283,6 +1283,41 @@ test('diagnostic : une ligne très longue ne fige pas le diagnostic', async () =
     assert.ok(Date.now() - debut < 2000);
 });
 
+test('édition visuelle : une ligne longue et piégée ne fige pas la lecture (S11, S12)', async () => {
+    const { controlerCode } = await import('../js/controles.js');
+    const { ligneTropLongue, LIGNE_MAX_EDITION } = await import('../js/securite.js');
+    const sequence = editeurPour('sequence');
+    const pieges = [
+        ['flowchart', 'flowchart TD\n  A@{ ' + ' '.repeat(20000) + '!'],
+        ['flowchart', 'flowchart TD\n  A@{ ' + '\t'.repeat(20000) + '!'],
+        ['sequence', 'sequenceDiagram\n  A->' + ' '.repeat(20000) + 'x'],
+        ['sequence', 'sequenceDiagram\n  A' + ' '.repeat(5000) + '->' + ' '.repeat(5000) + 'B' + ' '.repeat(5000)],
+        ['sequence', 'sequenceDiagram\n  A' + '->'.repeat(10000)],
+    ];
+    for (const [type, code] of pieges) {
+        const debut = Date.now();
+        try { editeurPour(type).analyser(code); } catch { /* refus attendu */ }
+        controlerCode(code);
+        assert.ok(Date.now() - debut < 2000, `lecture trop lente : ${type} ${JSON.stringify(code.slice(0, 30))}`);
+    }
+    // Sous la limite de longueur, les lectures elles-mêmes restent rapides
+    const debut = Date.now();
+    try { logigramme.analyser('flowchart TD\n  A@{ ' + ' '.repeat(LIGNE_MAX_EDITION - 10) + '!'); } catch { /* refus attendu */ }
+    try { sequence.analyser('sequenceDiagram\n  A->' + ' '.repeat(LIGNE_MAX_EDITION - 10) + 'x'); } catch { /* refus attendu */ }
+    assert.ok(Date.now() - debut < 500);
+    // Garde : numéro de la première ligne trop longue, 0 sinon
+    assert.equal(ligneTropLongue('a\nb'), 0);
+    assert.equal(ligneTropLongue('a\n' + 'b'.repeat(LIGNE_MAX_EDITION + 1) + '\nc'), 2);
+    assert.equal(ligneTropLongue('x'.repeat(LIGNE_MAX_EDITION)), 0);
+    // Lectures inchangées
+    assert.deepEqual(logigramme.analyser('flowchart TD\n  A e1@--> B\n  e1@{   animation: fast   }').liens[0].proprietes, 'animation: fast');
+    const m = sequence.analyser('sequenceDiagram\n  Alice->>+Bob: Bonjour : ça va\n  Bob-->>-Alice:Oui\n  A-B->C: t\n  A<<-->>B: d');
+    assert.deepEqual(m.items.map((i) => [i.de, i.fleche, i.activation, i.vers, i.texte]), [
+        ['Alice', '->>', '+', 'Bob', 'Bonjour : ça va'], ['Bob', '-->>', '-', 'Alice', 'Oui'], ['A-B', '->', '', 'C', 't'], ['A', '<<-->>', '', 'B', 'd'],
+    ]);
+    assert.throws(() => sequence.analyser('sequenceDiagram\n  A->>B sans texte'), /n'est pas gérée par l'édition visuelle/);
+});
+
 test('éditeurs : accTitle/accDescr gardés, entités gardées, « %% » protégé, linkStyle suivi', () => {
     const etats = editeurPour('stateDiagram');
     const e = etats.ecrire(etats.analyser('stateDiagram-v2\n  accTitle: Cycle\n  [*] --> A'));

@@ -7,7 +7,28 @@ const FLECHES = [
     ['->', 'Trait sans flèche'], ['-->', 'Pointillé sans flèche'], ['-x', 'Échec (croix)'], ['--x', 'Échec (pointillé)'],
     ['<<->>', 'Double flèche'], ['<<-->>', 'Double flèche (pointillé)'],
 ];
-const RE_MESSAGE = /^(.+?)\s*(<<-->>|<<->>|-->>|->>|--x|-x|--\)|-\)|-->|->)\s*([+-])?\s*([^:]+?)\s*:\s*(.*)$/;
+// Flèches, de la plus longue à la plus courte (même ordre que l'ancienne expression régulière)
+const ECRITURES_FLECHE = ['<<-->>', '<<->>', '-->>', '->>', '--x', '-x', '--)', '-)', '-->', '->'];
+
+// « De->>+Vers: texte » lu sans expression régulière : l'écriture « (.+?)\s*flèche\s*([+-])?\s*([^:]+?)\s*: » avait un
+// coût qui explosait avec les espaces (une ligne de 1 000 caractères figeait l'onglet près d'une minute)
+function lireMessage(ligne) {
+    const suite = (reste, activation) => {
+        const deuxPoints = reste.indexOf(':');
+        if (deuxPoints < 1) return null;
+        return { vers: reste.slice(0, deuxPoints), activation, texte: reste.slice(deuxPoints + 1).trimStart() };
+    };
+    for (let p = 1; p < ligne.length; p += 1) {
+        if (ligne[p] !== '-' && ligne[p] !== '<') continue;
+        for (const fleche of ECRITURES_FLECHE) {
+            if (!ligne.startsWith(fleche, p)) continue;
+            const reste = ligne.slice(p + fleche.length).trimStart();
+            const lu = (reste[0] === '+' || reste[0] === '-' ? suite(reste.slice(1).trimStart(), reste[0]) : null) || suite(reste, '');
+            if (lu) return { de: ligne.slice(0, p), fleche, ...lu };
+        }
+    }
+    return null;
+}
 const RE_NOTE = /^Note\s+(over|left of|right of)\s+([^:]+?)\s*:\s*(.*)$/i;
 const POSITIONS = [['over', 'Au-dessus de'], ['left of', 'À gauche de'], ['right of', 'À droite de']];
 const BLOCS = [['loop', 'Boucle'], ['alt', 'Alternative'], ['opt', 'Optionnel'], ['par', 'En parallèle'], ['critical', 'Section critique'], ['break', 'Interruption']];
@@ -56,9 +77,9 @@ export function analyser(code) {
         const mot = ligne.match(/^[A-Za-z]+/)?.[0] || '';
         if (NON_GERES.has(mot) && /\s/.test(ligne[mot.length] || ' ')) throw new Error(`Ligne ${n + 2 + preambule.length} : l'instruction « ${mot} » n'est pas gérée par l'édition visuelle.`);
         if (MOTS_BRUTS.has(mot) && (ligne.length === mot.length || /\s/.test(ligne[mot.length]))) { modele.items.push({ t: 'brut', ligne }); return; }
-        m = ligne.match(RE_MESSAGE);
-        if (!m) throw new Error(`Ligne ${n + 2 + preambule.length} : cette écriture n'est pas gérée par l'édition visuelle.`);
-        modele.items.push({ t: 'message', de: declarer(modele, m[1]), vers: declarer(modele, m[4]), fleche: m[2], activation: m[3] || '', texte: decoder(m[5]) });
+        const msg = lireMessage(ligne);
+        if (!msg) throw new Error(`Ligne ${n + 2 + preambule.length} : cette écriture n'est pas gérée par l'édition visuelle.`);
+        modele.items.push({ t: 'message', de: declarer(modele, msg.de), vers: declarer(modele, msg.vers), fleche: msg.fleche, activation: msg.activation, texte: decoder(msg.texte) });
     });
     return modele;
 }

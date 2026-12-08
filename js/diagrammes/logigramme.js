@@ -47,7 +47,7 @@ const RE_ID = /^[\p{L}\p{N}_]+/u;
 const RE_LIEN_TEXTE = /^([<ox])?(--|==|-\.)\s+("[^"]*"|.+?)\s+(-{2,}|={2,}|-?\.+-)([>ox])?(?=\s|$|[\p{L}\p{N}_])/u;
 // Identifiant de lien (« A e1@--> B »), qui porte ensuite des propriétés (« e1@{ animation: fast } »)
 const RE_ID_LIEN = /^([\p{L}\p{N}_]+)@(?=[<ox]?[-=~.])/u;
-const RE_PROPRIETES = /^([\p{L}\p{N}_]+)@\{\s*([^{}]*?)\s*\}$/u;
+const RE_PROPRIETES = /^([\p{L}\p{N}_]+)@\{([^{}]*)\}$/u; // espaces retirés après lecture (« \s*(…*?)\s* » : coût cubique)
 const ANIMATIONS_MERMAID = { fast: 'rapide', slow: 'lente' };
 const RE_LIEN = /^([<ox])?(-{2,}|={2,}|-\.+-|~{3,})([>ox])?/;
 
@@ -253,6 +253,7 @@ export function analyser(code) {
             if (ls) { for (const rang of ls[1].split(',')) stylesLiens.push([Number(rang), ls[2]]); return; }
             if (MOTS_BRUTS.includes(mot) && /\s/.test(ligne[mot.length] || '')) { modele.brut.push(ligne); return; }
             const props = ligne.match(RE_PROPRIETES);
+            if (props) props[2] = props[2].trim();
             if (props && !/^\s*(shape|icon|img)\s*:/.test(props[2])) { proprietes.push({ id: props[1], valeur: props[2], ligne, groupe, n }); return; }
             lireEnonce(ligne, modele, groupe);
         } catch (e) {

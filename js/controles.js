@@ -2,6 +2,7 @@
 // qui trahissent souvent une erreur : lignes orphelines (en rouge) et énoncés découpés sur plusieurs lignes (en jaune).
 // Chaque constat : { debut, fin, niveau: 'orpheline' | 'decoupee', message } (lignes numérotées à partir de 1).
 import logigramme from './diagrammes/logigramme.js';
+import { ligneTropLongue } from './securite.js';
 
 const RE_ENTETE = /^\s*(flowchart|graph|swimlane-beta|agentflow-beta)\b/;
 const RE_ID_LIEN = /(?:^|\s)([\p{L}\p{N}_]+)@(?=[<ox]?[-=~.])/gu;
@@ -48,7 +49,7 @@ export function controlerCode(code) {
 
     // Nœuds reliés à rien : ils flottent seuls sur le schéma (lu seulement si le code est complet)
     let modele = null;
-    try { modele = logigramme.analyser(lignes.join('\n')); } catch { /* code incomplet ou hors édition visuelle */ }
+    if (!ligneTropLongue(code)) try { modele = logigramme.analyser(lignes.join('\n')); } catch { /* code incomplet ou hors édition visuelle */ }
     if (modele) {
         const relies = new Set(modele.liens.flatMap((l) => [l.de, l.vers]));
         const groupesRelies = new Set(modele.groupes.filter((g) => relies.has(g.id)).map((g) => g.id));
